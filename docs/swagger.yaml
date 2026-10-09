@@ -16,6 +16,40 @@ definitions:
     - phone
     - year_of_birth
     type: object
+  dto.CreateTrainingMaterialRequest:
+    properties:
+      description:
+        type: string
+      file_format:
+        description: '"link", "video", "document", "other"'
+        type: string
+      file_name:
+        type: string
+      file_path:
+        description: URL or path
+        type: string
+      is_required:
+        type: boolean
+      material_name:
+        type: string
+    required:
+    - material_name
+    type: object
+  dto.CreateWelcomeContentRequest:
+    properties:
+      content:
+        type: string
+      file_format:
+        type: string
+      file_name:
+        type: string
+      file_path:
+        type: string
+      topic:
+        type: string
+    required:
+    - topic
+    type: object
   dto.EmployeeResponse:
     properties:
       full_name:
@@ -61,12 +95,18 @@ definitions:
         type: string
       mentor_id:
         type: integer
+      overall_progress:
+        type: integer
       phone:
         type: string
       started_at:
         type: string
       status:
         type: string
+      training_percent:
+        type: integer
+      welcome_percent:
+        type: integer
       year_of_birth:
         type: integer
     type: object
@@ -86,6 +126,8 @@ definitions:
         type: string
       mentor_id:
         type: integer
+      overall_progress:
+        type: integer
       phone:
         type: string
       started_at:
@@ -96,14 +138,26 @@ definitions:
         items:
           $ref: '#/definitions/dto.TaskItemResponse'
         type: array
+      training_completed:
+        type: integer
+      training_percent:
+        type: integer
       training_progress:
         items:
           $ref: '#/definitions/dto.TrainingProgressResponse'
         type: array
+      training_total:
+        type: integer
+      welcome_completed:
+        type: integer
+      welcome_percent:
+        type: integer
       welcome_progress:
         items:
           $ref: '#/definitions/dto.WelcomeProgressResponse'
         type: array
+      welcome_total:
+        type: integer
       year_of_birth:
         type: integer
     type: object
@@ -142,19 +196,80 @@ definitions:
       title:
         type: string
     type: object
+  dto.ToggleTrainingResponse:
+    properties:
+      completed_count:
+        type: integer
+      completed_status:
+        type: string
+      completion_date:
+        type: string
+      overall_progress:
+        type: integer
+      percent:
+        type: integer
+      total_materials:
+        type: integer
+      training_template_id:
+        type: integer
+    type: object
+  dto.ToggleWelcomeResponse:
+    properties:
+      completed_count:
+        type: integer
+      completed_status:
+        type: string
+      completion_date:
+        type: string
+      overall_progress:
+        type: integer
+      percent:
+        type: integer
+      total_topics:
+        type: integer
+      welcome_content_id:
+        type: integer
+    type: object
   dto.TrainingProgressResponse:
     properties:
       completed_status:
         type: string
       completion_date:
         type: string
+      description:
+        type: string
+      file_format:
+        type: string
+      file_name:
+        type: string
+      file_path:
+        type: string
       id:
         type: integer
+      is_required:
+        type: boolean
       material_name:
         type: string
       score:
         type: integer
       training_template_id:
+        type: integer
+    type: object
+  dto.TrainingSectionResponse:
+    properties:
+      completed_count:
+        type: integer
+      employee_id:
+        type: integer
+      materials:
+        items:
+          $ref: '#/definitions/dto.TrainingProgressResponse'
+        type: array
+      onboarding_id:
+        type: integer
+      percent:
+        type: integer
+      total_materials:
         type: integer
     type: object
   dto.WelcomeProgressResponse:
@@ -163,11 +278,36 @@ definitions:
         type: string
       completion_date:
         type: string
+      content:
+        type: string
+      file_format:
+        type: string
+      file_name:
+        type: string
+      file_path:
+        type: string
       id:
         type: integer
       topic:
         type: string
       welcome_content_id:
+        type: integer
+    type: object
+  dto.WelcomeSectionResponse:
+    properties:
+      completed_count:
+        type: integer
+      employee_id:
+        type: integer
+      onboarding_id:
+        type: integer
+      percent:
+        type: integer
+      topics:
+        items:
+          $ref: '#/definitions/dto.WelcomeProgressResponse'
+        type: array
+      total_topics:
         type: integer
     type: object
 host: localhost:8082
@@ -277,6 +417,212 @@ paths:
       summary: Детальная информация по карточке онбординга
       tags:
       - Onboarding
+  /api/v1/onboardings/{id}/trainings:
+    get:
+      description: Возвращает список материалов, чекбоксы прохождения и процент выполнения
+      parameters:
+      - description: ID процесса онбординга
+        in: path
+        name: id
+        required: true
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/dto.TrainingSectionResponse'
+        "400":
+          description: Bad Request
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "404":
+          description: Not Found
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "500":
+          description: Internal Server Error
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      summary: Получить обучающие материалы карточки Тренинги
+      tags:
+      - Trainings
+    post:
+      consumes:
+      - application/json
+      description: Добавляет обучающий материал в произвольном формате (ссылка, видео,
+        документ)
+      parameters:
+      - description: ID процесса онбординга
+        in: path
+        name: id
+        required: true
+        type: integer
+      - description: Данные материала
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/dto.CreateTrainingMaterialRequest'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Created
+          schema:
+            $ref: '#/definitions/dto.TrainingProgressResponse'
+        "400":
+          description: Bad Request
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "404":
+          description: Not Found
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "500":
+          description: Internal Server Error
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      summary: Добавить обучающий материал к онбордингу
+      tags:
+      - Trainings
+  /api/v1/onboardings/{id}/trainings/{template_id}/toggle:
+    patch:
+      description: Меняет статус тренинга 'Пройден' / 'Не пройден' и пересчитывает
+        общий прогресс
+      parameters:
+      - description: ID процесса онбординга
+        in: path
+        name: id
+        required: true
+        type: integer
+      - description: ID материала тренинга
+        in: path
+        name: template_id
+        required: true
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/dto.ToggleTrainingResponse'
+        "400":
+          description: Bad Request
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "404":
+          description: Not Found
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "500":
+          description: Internal Server Error
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      summary: Переключить статус прохождения тренинга (чекбокс)
+      tags:
+      - Trainings
+  /api/v1/onboardings/{id}/welcome:
+    get:
+      description: Возвращает список тем welcome, статус прохождения и процент выполнения
+        (Progress Chart)
+      parameters:
+      - description: ID процесса онбординга
+        in: path
+        name: id
+        required: true
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/dto.WelcomeSectionResponse'
+        "400":
+          description: Bad Request
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "404":
+          description: Not Found
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "500":
+          description: Internal Server Error
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      summary: Получить информацию и материалы блока Welcome
+      tags:
+      - Welcome
+  /api/v1/onboardings/{id}/welcome/{content_id}/toggle:
+    patch:
+      description: Меняет статус темы 'Пройден' / 'Не пройден' и возвращает обновленный
+        процент Welcome
+      parameters:
+      - description: ID процесса онбординга
+        in: path
+        name: id
+        required: true
+        type: integer
+      - description: ID темы Welcome
+        in: path
+        name: content_id
+        required: true
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/dto.ToggleWelcomeResponse'
+        "400":
+          description: Bad Request
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "404":
+          description: Not Found
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "500":
+          description: Internal Server Error
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      summary: Переключить статус прохождения темы Welcome (чекбокс)
+      tags:
+      - Welcome
   /api/v1/onboardings/cards:
     get:
       description: Возвращает список карточек новичков со статусами и наставниками
@@ -351,6 +697,40 @@ paths:
       summary: Начать процесс онбординга
       tags:
       - Onboarding
+  /api/v1/welcome/materials:
+    post:
+      consumes:
+      - application/json
+      description: Создает новый ознакомительный материал
+      parameters:
+      - description: Данные темы
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/dto.CreateWelcomeContentRequest'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Created
+          schema:
+            $ref: '#/definitions/dto.WelcomeProgressResponse'
+        "400":
+          description: Bad Request
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "500":
+          description: Internal Server Error
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      summary: Добавить тему в блок Welcome
+      tags:
+      - Welcome
   /health:
     get:
       description: Возвращает статус сервиса и статус подключения к PostgreSQL

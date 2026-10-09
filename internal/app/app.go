@@ -28,6 +28,9 @@ func Run() error {
 	onboardingRepo := repository.NewOnboardingRepository(db)
 
 	onboardingService := service.NewOnboardingService(mentorRepo, employeeRepo, onboardingRepo)
+	if err := onboardingService.SeedInitialData(context.Background()); err != nil {
+		log.Warn().Err(err).Msg("failed to seed initial onboarding data")
+	}
 
 	handler := deliveryHttp.NewHandler(db, onboardingService)
 	router := handler.InitRoutes()

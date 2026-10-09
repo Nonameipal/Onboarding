@@ -1,9 +1,11 @@
 package service
+
 import (
 	"context"
 
 	"Onboarding/internal/delivery/dto"
 )
+
 func (s *onboardingService) GetMentors(ctx context.Context) ([]dto.MentorItemResponse, error) {
 	mentors, err := s.mentorRepo.List(ctx)
 	if err != nil {

@@ -269,6 +269,362 @@
                 }
             }
         },
+        "/api/v1/onboardings/{id}/trainings": {
+            "get": {
+                "description": "Возвращает список материалов, чекбоксы прохождения и процент выполнения",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Trainings"
+                ],
+                "summary": "Получить обучающие материалы карточки Тренинги",
+                "parameters": [
+                    {
+                        "type": "integer",
+                        "description": "ID процесса онбординга",
+                        "name": "id",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/dto.TrainingSectionResponse"
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": {
+                                "type": "string"
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": {
+                                "type": "string"
+                            }
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": {
+                                "type": "string"
+                            }
+                        }
+                    }
+                }
+            },
+            "post": {
+                "description": "Добавляет обучающий материал в произвольном формате (ссылка, видео, документ)",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Trainings"
+                ],
+                "summary": "Добавить обучающий материал к онбордингу",
+                "parameters": [
+                    {
+                        "type": "integer",
+                        "description": "ID процесса онбординга",
+                        "name": "id",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "description": "Данные материала",
+                        "name": "body",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/dto.CreateTrainingMaterialRequest"
+                        }
+                    }
+                ],
+                "responses": {
+                    "201": {
+                        "description": "Created",
+                        "schema": {
+                            "$ref": "#/definitions/dto.TrainingProgressResponse"
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": {
+                                "type": "string"
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": {
+                                "type": "string"
+                            }
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": {
+                                "type": "string"
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/v1/onboardings/{id}/trainings/{template_id}/toggle": {
+            "patch": {
+                "description": "Меняет статус тренинга 'Пройден' / 'Не пройден' и пересчитывает общий прогресс",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Trainings"
+                ],
+                "summary": "Переключить статус прохождения тренинга (чекбокс)",
+                "parameters": [
+                    {
+                        "type": "integer",
+                        "description": "ID процесса онбординга",
+                        "name": "id",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "integer",
+                        "description": "ID материала тренинга",
+                        "name": "template_id",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/dto.ToggleTrainingResponse"
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": {
+                                "type": "string"
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": {
+                                "type": "string"
+                            }
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": {
+                                "type": "string"
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/v1/onboardings/{id}/welcome": {
+            "get": {
+                "description": "Возвращает список тем welcome, статус прохождения и процент выполнения (Progress Chart)",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Welcome"
+                ],
+                "summary": "Получить информацию и материалы блока Welcome",
+                "parameters": [
+                    {
+                        "type": "integer",
+                        "description": "ID процесса онбординга",
+                        "name": "id",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/dto.WelcomeSectionResponse"
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": {
+                                "type": "string"
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": {
+                                "type": "string"
+                            }
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": {
+                                "type": "string"
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/v1/onboardings/{id}/welcome/{content_id}/toggle": {
+            "patch": {
+                "description": "Меняет статус темы 'Пройден' / 'Не пройден' и возвращает обновленный процент Welcome",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Welcome"
+                ],
+                "summary": "Переключить статус прохождения темы Welcome (чекбокс)",
+                "parameters": [
+                    {
+                        "type": "integer",
+                        "description": "ID процесса онбординга",
+                        "name": "id",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "integer",
+                        "description": "ID темы Welcome",
+                        "name": "content_id",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/dto.ToggleWelcomeResponse"
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": {
+                                "type": "string"
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": {
+                                "type": "string"
+                            }
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": {
+                                "type": "string"
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/v1/welcome/materials": {
+            "post": {
+                "description": "Создает новый ознакомительный материал",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Welcome"
+                ],
+                "summary": "Добавить тему в блок Welcome",
+                "parameters": [
+                    {
+                        "description": "Данные темы",
+                        "name": "body",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/dto.CreateWelcomeContentRequest"
+                        }
+                    }
+                ],
+                "responses": {
+                    "201": {
+                        "description": "Created",
+                        "schema": {
+                            "$ref": "#/definitions/dto.WelcomeProgressResponse"
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": {
+                                "type": "string"
+                            }
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": {
+                                "type": "string"
+                            }
+                        }
+                    }
+                }
+            }
+        },
         "/health": {
             "get": {
                 "description": "Возвращает статус сервиса и статус подключения к PostgreSQL",
@@ -337,6 +693,57 @@
                 },
                 "year_of_birth": {
                     "type": "integer"
+                }
+            }
+        },
+        "dto.CreateTrainingMaterialRequest": {
+            "type": "object",
+            "required": [
+                "material_name"
+            ],
+            "properties": {
+                "description": {
+                    "type": "string"
+                },
+                "file_format": {
+                    "description": "\"link\", \"video\", \"document\", \"other\"",
+                    "type": "string"
+                },
+                "file_name": {
+                    "type": "string"
+                },
+                "file_path": {
+                    "description": "URL or path",
+                    "type": "string"
+                },
+                "is_required": {
+                    "type": "boolean"
+                },
+                "material_name": {
+                    "type": "string"
+                }
+            }
+        },
+        "dto.CreateWelcomeContentRequest": {
+            "type": "object",
+            "required": [
+                "topic"
+            ],
+            "properties": {
+                "content": {
+                    "type": "string"
+                },
+                "file_format": {
+                    "type": "string"
+                },
+                "file_name": {
+                    "type": "string"
+                },
+                "file_path": {
+                    "type": "string"
+                },
+                "topic": {
+                    "type": "string"
                 }
             }
         },
@@ -409,6 +816,9 @@
                 "mentor_id": {
                     "type": "integer"
                 },
+                "overall_progress": {
+                    "type": "integer"
+                },
                 "phone": {
                     "type": "string"
                 },
@@ -417,6 +827,12 @@
                 },
                 "status": {
                     "type": "string"
+                },
+                "training_percent": {
+                    "type": "integer"
+                },
+                "welcome_percent": {
+                    "type": "integer"
                 },
                 "year_of_birth": {
                     "type": "integer"
@@ -447,6 +863,9 @@
                 "mentor_id": {
                     "type": "integer"
                 },
+                "overall_progress": {
+                    "type": "integer"
+                },
                 "phone": {
                     "type": "string"
                 },
@@ -462,17 +881,35 @@
                         "$ref": "#/definitions/dto.TaskItemResponse"
                     }
                 },
+                "training_completed": {
+                    "type": "integer"
+                },
+                "training_percent": {
+                    "type": "integer"
+                },
                 "training_progress": {
                     "type": "array",
                     "items": {
                         "$ref": "#/definitions/dto.TrainingProgressResponse"
                     }
                 },
+                "training_total": {
+                    "type": "integer"
+                },
+                "welcome_completed": {
+                    "type": "integer"
+                },
+                "welcome_percent": {
+                    "type": "integer"
+                },
                 "welcome_progress": {
                     "type": "array",
                     "items": {
                         "$ref": "#/definitions/dto.WelcomeProgressResponse"
                     }
+                },
+                "welcome_total": {
+                    "type": "integer"
                 },
                 "year_of_birth": {
                     "type": "integer"
@@ -533,6 +970,58 @@
                 }
             }
         },
+        "dto.ToggleTrainingResponse": {
+            "type": "object",
+            "properties": {
+                "completed_count": {
+                    "type": "integer"
+                },
+                "completed_status": {
+                    "type": "string"
+                },
+                "completion_date": {
+                    "type": "string"
+                },
+                "overall_progress": {
+                    "type": "integer"
+                },
+                "percent": {
+                    "type": "integer"
+                },
+                "total_materials": {
+                    "type": "integer"
+                },
+                "training_template_id": {
+                    "type": "integer"
+                }
+            }
+        },
+        "dto.ToggleWelcomeResponse": {
+            "type": "object",
+            "properties": {
+                "completed_count": {
+                    "type": "integer"
+                },
+                "completed_status": {
+                    "type": "string"
+                },
+                "completion_date": {
+                    "type": "string"
+                },
+                "overall_progress": {
+                    "type": "integer"
+                },
+                "percent": {
+                    "type": "integer"
+                },
+                "total_topics": {
+                    "type": "integer"
+                },
+                "welcome_content_id": {
+                    "type": "integer"
+                }
+            }
+        },
         "dto.TrainingProgressResponse": {
             "type": "object",
             "properties": {
@@ -542,8 +1031,23 @@
                 "completion_date": {
                     "type": "string"
                 },
+                "description": {
+                    "type": "string"
+                },
+                "file_format": {
+                    "type": "string"
+                },
+                "file_name": {
+                    "type": "string"
+                },
+                "file_path": {
+                    "type": "string"
+                },
                 "id": {
                     "type": "integer"
+                },
+                "is_required": {
+                    "type": "boolean"
                 },
                 "material_name": {
                     "type": "string"
@@ -552,6 +1056,32 @@
                     "type": "integer"
                 },
                 "training_template_id": {
+                    "type": "integer"
+                }
+            }
+        },
+        "dto.TrainingSectionResponse": {
+            "type": "object",
+            "properties": {
+                "completed_count": {
+                    "type": "integer"
+                },
+                "employee_id": {
+                    "type": "integer"
+                },
+                "materials": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/dto.TrainingProgressResponse"
+                    }
+                },
+                "onboarding_id": {
+                    "type": "integer"
+                },
+                "percent": {
+                    "type": "integer"
+                },
+                "total_materials": {
                     "type": "integer"
                 }
             }
@@ -565,6 +1095,18 @@
                 "completion_date": {
                     "type": "string"
                 },
+                "content": {
+                    "type": "string"
+                },
+                "file_format": {
+                    "type": "string"
+                },
+                "file_name": {
+                    "type": "string"
+                },
+                "file_path": {
+                    "type": "string"
+                },
                 "id": {
                     "type": "integer"
                 },
@@ -572,6 +1114,32 @@
                     "type": "string"
                 },
                 "welcome_content_id": {
+                    "type": "integer"
+                }
+            }
+        },
+        "dto.WelcomeSectionResponse": {
+            "type": "object",
+            "properties": {
+                "completed_count": {
+                    "type": "integer"
+                },
+                "employee_id": {
+                    "type": "integer"
+                },
+                "onboarding_id": {
+                    "type": "integer"
+                },
+                "percent": {
+                    "type": "integer"
+                },
+                "topics": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/dto.WelcomeProgressResponse"
+                    }
+                },
+                "total_topics": {
                     "type": "integer"
                 }
             }

@@ -11,10 +11,17 @@ import (
 func (h *Handler) InitRoutes() *gin.Engine {
 	router := gin.Default()
 
+	// Swagger API docs
 	router.GET("/swagger/*any", ginSwagger.WrapHandler(swaggerFiles.Handler))
 
+	// System health & ping
 	router.GET("/ping", h.Ping)
 	router.GET("/health", h.Health)
+
+	// Static web UI
+	router.Static("/static", "./web")
+	router.StaticFile("/", "./web/index.html")
+	router.StaticFile("/onboarding", "./web/index.html")
 
 	api := router.Group("/api/v1")
 	{
@@ -23,6 +30,16 @@ func (h *Handler) InitRoutes() *gin.Engine {
 		api.POST("/onboardings/start", h.StartOnboarding)
 		api.GET("/onboardings/cards", h.GetOnboardingCards)
 		api.GET("/onboardings/:id", h.GetOnboardingDetails)
+
+		// Welcome section & interactive topics
+		api.GET("/onboardings/:id/welcome", h.GetWelcomeSection)
+		api.PATCH("/onboardings/:id/welcome/:content_id/toggle", h.ToggleWelcomeProgress)
+		api.POST("/welcome/materials", h.CreateWelcomeContent)
+
+		// Training section & interactive materials
+		api.GET("/onboardings/:id/trainings", h.GetTrainingSection)
+		api.PATCH("/onboardings/:id/trainings/:template_id/toggle", h.ToggleTrainingProgress)
+		api.POST("/onboardings/:id/trainings", h.AddTrainingMaterial)
 	}
 
 	return router

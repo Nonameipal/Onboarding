@@ -10,4 +10,6 @@ var (
 	ErrOnboardingAlreadyStarted = errors.New("onboarding already started")
 	ErrEmployeeHasNoMentor      = errors.New("employee has no mentor assigned")
 	ErrInvalidInput             = errors.New("invalid input data")
+	ErrWelcomeContentNotFound   = errors.New("welcome content not found")
+	ErrTrainingTemplateNotFound = errors.New("training material not found")
 )
