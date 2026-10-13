@@ -23,7 +23,8 @@ func (h *Handler) CreateEmployee(c *gin.Context) {
 	var req dto.CreateEmployeeRequest
 	if err := c.ShouldBindJSON(&req); err != nil {
 		c.JSON(http.StatusBadRequest, gin.H{
-			"error": "Некорректные входные данные",
+			"error": "Некорректные входные данные. Нужен JSON с полями: full_name, year_of_birth, phone, mentor_id",
+			"details": err.Error(),
 		})
 		return
 	}

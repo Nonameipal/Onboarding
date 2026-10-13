@@ -10,4 +10,11 @@ var (
 	ErrOnboardingAlreadyStarted = errors.New("onboarding already started")
 	ErrEmployeeHasNoMentor      = errors.New("employee has no mentor assigned")
 	ErrInvalidInput             = errors.New("invalid input data")
+
+	ErrTaskNotFound          = errors.New("task not found")
+	ErrAssessmentNotFound    = errors.New("manager assessment not found")
+	ErrInvalidDecision       = errors.New("invalid assessment decision")
+	ErrDeadlineTooFar        = errors.New("new date exceeds 3 months limit")
+	ErrNewDateRequired       = errors.New("new date is required for extension decision")
+	ErrOnboardingHasNoMentor = errors.New("onboarding has no mentor assigned")
 )

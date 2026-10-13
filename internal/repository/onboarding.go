@@ -98,4 +98,6 @@ func (r *onboardingRepository) GetDetails(ctx context.Context, id uint) (*domain
 		Find(&assessments).Error
 
 	return onboarding, tasks, welcomeProgress, trainingProgress, assessments, nil
-}
+} 
+
+
