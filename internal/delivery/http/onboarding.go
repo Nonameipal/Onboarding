@@ -26,7 +26,15 @@ import (
 func (h *Handler) StartOnboarding(c *gin.Context) {
 	var req dto.StartOnboardingRequest
 	if err := c.ShouldBindJSON(&req); err != nil {
-		RespondWithError(c, errs.ErrInvalidInput)
+		c.JSON(http.StatusBadRequest, gin.H{
+			"error": "Некорректные входные данные. Нужен JSON: {\"employee_id\": <число>}",
+		})
+		return
+	}
+	if req.EmployeeID == 0 {
+		c.JSON(http.StatusBadRequest, gin.H{
+			"error": "employee_id обязателен и должен быть больше 0",
+		})
 		return
 	}
 
@@ -258,3 +266,4 @@ func (h *Handler) AddTrainingMaterial(c *gin.Context) {
 	}
 	c.JSON(http.StatusCreated, res)
 }
+

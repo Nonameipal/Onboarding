@@ -22,4 +22,12 @@ type OnboardingService interface {
 	AddTrainingMaterial(ctx context.Context, onboardingID uint, req dto.CreateTrainingMaterialRequest) (*dto.TrainingProgressResponse, error)
 
 	SeedInitialData(ctx context.Context) error
+	CreateTask(ctx context.Context, onboardingID uint, req dto.CreateTaskRequest) (*dto.TaskResponse, error)
+	UpdateTask(ctx context.Context, taskID uint, req dto.UpdateTaskRequest) (*dto.TaskResponse, error)
+	DeleteTask(ctx context.Context, taskID uint) error
+	GetTasks(ctx context.Context, onboardingID uint) ([]dto.TaskResponse, error)
+	GetTaskProgress(ctx context.Context, onboardingID uint) (*dto.TaskProgressResponse, error)
+
+	CreateManagerAssessment(ctx context.Context, onboardingID uint, req dto.CreateManagerAssessmentRequest) (*dto.ManagerAssessmentResponse, error)
+	GetManagerAssessment(ctx context.Context, onboardingID uint) (*dto.ManagerAssessmentResponse, error)
 }

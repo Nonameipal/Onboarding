@@ -29,6 +29,13 @@ func (h *Handler) InitRoutes() *gin.Engine {
 		api.POST("/employees", h.CreateEmployee)
 		api.POST("/onboardings/start", h.StartOnboarding)
 		api.GET("/onboardings/cards", h.GetOnboardingCards)
+		api.POST("/onboardings/:id/tasks", h.CreateTask)
+		api.GET("/onboardings/:id/tasks", h.GetTasks)
+		api.GET("/onboardings/:id/tasks/progress", h.GetTaskProgress)
+		api.PUT("/tasks/:id", h.UpdateTask)
+		api.DELETE("/tasks/:id", h.DeleteTask)
+		api.POST("/onboardings/:id/manager-assessment", h.CreateManagerAssessment)
+		api.GET("/onboardings/:id/manager-assessment", h.GetManagerAssessment)
 		api.GET("/onboardings/:id", h.GetOnboardingDetails)
 
 		// Welcome section & interactive topics

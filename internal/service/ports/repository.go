@@ -34,3 +34,20 @@ type OnboardingRepository interface {
 
 	SeedInitialData(ctx context.Context) error
 }
+
+type TaskRepository interface {
+	Create(ctx context.Context, task *domain.Task) error
+	GetByID(ctx context.Context, id uint) (*domain.Task, error)
+	Update(ctx context.Context, task *domain.Task) error
+	Delete(ctx context.Context, id uint) error
+	ListByOnboardingID(ctx context.Context, onboardingID uint) ([]domain.Task, error)
+	CountByOnboardingID(ctx context.Context, onboardingID uint) (total int64, completed int64, err error)
+}
+
+type MentorAssessmentRepository interface {
+	Create(ctx context.Context, assessment *domain.MentorAssessment) error
+	GetByOnboardingID(ctx context.Context, onboardingID uint) ([]domain.MentorAssessment, error)
+	
+	GetLatestByOnboardingID(ctx context.Context, onboardingID uint) (*domain.MentorAssessment, error)
+    
+}

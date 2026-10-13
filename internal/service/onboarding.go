@@ -16,17 +16,23 @@ type onboardingService struct {
 	mentorRepo     ports.MentorRepository
 	employeeRepo   ports.EmployeeRepository
 	onboardingRepo ports.OnboardingRepository
+	taskRepo       ports.TaskRepository
+	assessmentRepo ports.MentorAssessmentRepository
 }
 
 func NewOnboardingService(
 	mentorRepo ports.MentorRepository,
 	employeeRepo ports.EmployeeRepository,
 	onboardingRepo ports.OnboardingRepository,
+	taskRepo ports.TaskRepository,
+	assessmentRepo ports.MentorAssessmentRepository,
 ) ports.OnboardingService {
 	return &onboardingService{
 		mentorRepo:     mentorRepo,
 		employeeRepo:   employeeRepo,
 		onboardingRepo: onboardingRepo,
+		taskRepo:       taskRepo,
+		assessmentRepo: assessmentRepo,
 	}
 }
 
@@ -53,11 +59,14 @@ func (s *onboardingService) StartOnboarding(ctx context.Context, req dto.StartOn
 		return nil, errs.ErrOnboardingAlreadyStarted
 	}
 
+	now := time.Now()
 	onboarding := domain.Onboarding{
 		EmployeeID: emp.ID,
 		MentorID:   emp.MentorID,
-		StartedAt:  time.Now(),
+		StartedAt:  now,
 		Status:     "Онбординг запущен",
+		CreatedAt:  now,
+		UpdatedAt:  now,
 	}
 
 	if err := s.onboardingRepo.Create(ctx, &onboarding); err != nil {
@@ -170,6 +179,7 @@ func (s *onboardingService) GetOnboardingDetails(ctx context.Context, id uint) (
 			Description:    t.Description,
 			Status:         t.Status,
 			Deadline:       t.Deadline,
+			
 			CompletionDate: t.CompletionDate,
 		})
 	}
@@ -520,3 +530,4 @@ func calculateCombined(welcome []domain.WelcomeProgress, training []domain.Train
 	}
 	return int(math.Round(float64(done) / float64(total) * 100))
 }
+

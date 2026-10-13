@@ -12,4 +12,11 @@ var (
 	ErrInvalidInput             = errors.New("invalid input data")
 	ErrWelcomeContentNotFound   = errors.New("welcome content not found")
 	ErrTrainingTemplateNotFound = errors.New("training material not found")
+
+	ErrTaskNotFound          = errors.New("task not found")
+	ErrAssessmentNotFound    = errors.New("manager assessment not found")
+	ErrInvalidDecision       = errors.New("invalid assessment decision")
+	ErrDeadlineTooFar        = errors.New("new date exceeds 3 months limit")
+	ErrNewDateRequired       = errors.New("new date is required for extension decision")
+	ErrOnboardingHasNoMentor = errors.New("onboarding has no mentor assigned")
 )
