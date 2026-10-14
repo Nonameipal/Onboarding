@@ -16,6 +16,32 @@ definitions:
     - phone
     - year_of_birth
     type: object
+  dto.CreateManagerAssessmentRequest:
+    properties:
+      comment:
+        type: string
+      decision:
+        type: string
+      new_date:
+        type: string
+    required:
+    - decision
+    type: object
+  dto.CreateTaskRequest:
+    properties:
+      curator_id:
+        type: integer
+      deadline:
+        type: string
+      description:
+        type: string
+      status:
+        type: string
+      title:
+        type: string
+    required:
+    - title
+    type: object
   dto.CreateTrainingMaterialRequest:
     properties:
       description:
@@ -63,6 +89,25 @@ definitions:
       phone:
         type: string
       year_of_birth:
+        type: integer
+    type: object
+  dto.ManagerAssessmentResponse:
+    properties:
+      assessment_date:
+        type: string
+      comment:
+        type: string
+      decision:
+        type: string
+      id:
+        type: integer
+      mentor_full_name:
+        type: string
+      mentor_id:
+        type: integer
+      new_date:
+        type: string
+      onboarding_id:
         type: integer
     type: object
   dto.MentorAssessmentItemResponse:
@@ -196,6 +241,38 @@ definitions:
       title:
         type: string
     type: object
+  dto.TaskProgressResponse:
+    properties:
+      completed_tasks:
+        type: integer
+      onboarding_id:
+        type: integer
+      progress_percent:
+        type: number
+      total_tasks:
+        type: integer
+    type: object
+  dto.TaskResponse:
+    properties:
+      completion_date:
+        type: string
+      creation_date:
+        type: string
+      curator_id:
+        type: integer
+      deadline:
+        type: string
+      description:
+        type: string
+      id:
+        type: integer
+      onboarding_id:
+        type: integer
+      status:
+        type: string
+      title:
+        type: string
+    type: object
   dto.ToggleTrainingResponse:
     properties:
       completed_count:
@@ -271,6 +348,19 @@ definitions:
         type: integer
       total_materials:
         type: integer
+    type: object
+  dto.UpdateTaskRequest:
+    properties:
+      curator_id:
+        type: integer
+      deadline:
+        type: string
+      description:
+        type: string
+      status:
+        type: string
+      title:
+        type: string
     type: object
   dto.WelcomeProgressResponse:
     properties:
@@ -417,6 +507,217 @@ paths:
       summary: Детальная информация по карточке онбординга
       tags:
       - Onboarding
+  /api/v1/onboardings/{id}/manager-assessment:
+    get:
+      description: Возвращает последнюю оценку руководителя по онбордингу (с автоматическим
+        отображением ментора)
+      parameters:
+      - description: ID процесса онбординга
+        in: path
+        name: id
+        required: true
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: Оценка руководителя
+          schema:
+            $ref: '#/definitions/dto.ManagerAssessmentResponse'
+        "400":
+          description: Некорректный ID
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "404":
+          description: Онбординг или оценка не найдены
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "500":
+          description: Внутренняя ошибка сервера
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      summary: Получить оценку руководителя
+      tags:
+      - Manager Assessment
+    post:
+      consumes:
+      - application/json
+      description: 'Создаёт оценку руководителя: автоматически подтягивает ментора,
+        принимает комментарий и одно из трёх решений. При «Требуется дополнительное
+        время» обязателен new_date (не дальше 3 месяцев)'
+      parameters:
+      - description: ID процесса онбординга
+        in: path
+        name: id
+        required: true
+        type: integer
+      - description: Комментарий, решение и опционально new_date
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/dto.CreateManagerAssessmentRequest'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Оценка сохранена
+          schema:
+            $ref: '#/definitions/dto.ManagerAssessmentResponse'
+        "400":
+          description: Некорректные данные / неверное решение / дата слишком далеко
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "404":
+          description: Онбординг не найден
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "422":
+          description: У онбординга нет назначенного ментора
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "500":
+          description: Внутренняя ошибка сервера
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      summary: Оценка руководителя
+      tags:
+      - Manager Assessment
+  /api/v1/onboardings/{id}/tasks:
+    get:
+      description: Возвращает все задачи указанного процесса онбординга
+      parameters:
+      - description: ID процесса онбординга
+        in: path
+        name: id
+        required: true
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: Список задач
+          schema:
+            items:
+              $ref: '#/definitions/dto.TaskResponse'
+            type: array
+        "400":
+          description: Некорректный ID
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "404":
+          description: Онбординг не найден
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "500":
+          description: Внутренняя ошибка сервера
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      summary: Список задач онбординга
+      tags:
+      - Tasks
+    post:
+      consumes:
+      - application/json
+      description: Создаёт задачу для указанного процесса онбординга с дедлайном и
+        куратором
+      parameters:
+      - description: ID процесса онбординга
+        in: path
+        name: id
+        required: true
+        type: integer
+      - description: Данные задачи
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/dto.CreateTaskRequest'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Задача успешно создана
+          schema:
+            $ref: '#/definitions/dto.TaskResponse'
+        "400":
+          description: Некорректные входные данные
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "404":
+          description: Онбординг или куратор не найден
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "500":
+          description: Внутренняя ошибка сервера
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      summary: Создать задачу онбординга
+      tags:
+      - Tasks
+  /api/v1/onboardings/{id}/tasks/progress:
+    get:
+      description: 'Возвращает данные для диаграммы прогресса: total, completed, percent'
+      parameters:
+      - description: ID процесса онбординга
+        in: path
+        name: id
+        required: true
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: Прогресс задач
+          schema:
+            $ref: '#/definitions/dto.TaskProgressResponse'
+        "400":
+          description: Некорректный ID
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "404":
+          description: Онбординг не найден
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "500":
+          description: Внутренняя ошибка сервера
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      summary: Прогресс выполнения задач
+      tags:
+      - Tasks
   /api/v1/onboardings/{id}/trainings:
     get:
       description: Возвращает список материалов, чекбоксы прохождения и процент выполнения
@@ -697,6 +998,86 @@ paths:
       summary: Начать процесс онбординга
       tags:
       - Onboarding
+  /api/v1/tasks/{id}:
+    delete:
+      description: Удаляет задачу по ID
+      parameters:
+      - description: ID задачи
+        in: path
+        name: id
+        required: true
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "204":
+          description: Задача удалена
+        "400":
+          description: Некорректный ID
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "404":
+          description: Задача не найдена
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "500":
+          description: Внутренняя ошибка сервера
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      summary: Удалить задачу
+      tags:
+      - Tasks
+    put:
+      consumes:
+      - application/json
+      description: Обновляет поля задачи (title, description, deadline, curator_id,
+        status)
+      parameters:
+      - description: ID задачи
+        in: path
+        name: id
+        required: true
+        type: integer
+      - description: Поля для обновления
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/dto.UpdateTaskRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: Задача обновлена
+          schema:
+            $ref: '#/definitions/dto.TaskResponse'
+        "400":
+          description: Некорректные входные данные
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "404":
+          description: Задача или куратор не найден
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "500":
+          description: Внутренняя ошибка сервера
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      summary: Редактировать задачу
+      tags:
+      - Tasks
   /api/v1/welcome/materials:
     post:
       consumes:
