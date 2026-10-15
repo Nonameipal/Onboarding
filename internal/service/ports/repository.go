@@ -23,6 +23,7 @@ type OnboardingRepository interface {
 	GetByEmployeeID(ctx context.Context, employeeID uint) (*domain.Onboarding, error)
 	ListCards(ctx context.Context) ([]domain.Onboarding, error)
 	GetDetails(ctx context.Context, id uint) (*domain.Onboarding, []domain.Task, []domain.WelcomeProgress, []domain.TrainingProgress, []domain.MentorAssessment, error)
+	Update(ctx context.Context, onboarding *domain.Onboarding) error
 
 	EnsureWelcomeProgress(ctx context.Context, employeeID uint) ([]domain.WelcomeProgress, error)
 	ToggleWelcomeProgress(ctx context.Context, employeeID uint, welcomeContentID uint) (*domain.WelcomeProgress, error)

@@ -2,6 +2,7 @@ package service
 
 import (
 	"context"
+	"errors"
 	"strings"
 	"time"
 
@@ -20,7 +21,6 @@ func (s *onboardingService) CreateManagerAssessment(ctx context.Context, onboard
 		return nil, errs.ErrInvalidInput
 	}
 
-	
 	switch decision {
 	case dto.DecisionPassed, dto.DecisionFailed, dto.DecisionExtended:
 		// ok
@@ -28,20 +28,20 @@ func (s *onboardingService) CreateManagerAssessment(ctx context.Context, onboard
 		return nil, errs.ErrInvalidDecision
 	}
 
+	onboarding, err := s.onboardingRepo.GetByID(ctx, onboardingID)
+	if err != nil {
+		return nil, err
+	}
 
 	if decision == dto.DecisionExtended {
 		if req.NewDate == nil {
 			return nil, errs.ErrNewDateRequired
 		}
-		maxDate := time.Now().AddDate(0, 3, 0)
+		
+		maxDate := onboarding.StartedAt.AddDate(0, 3, 0)
 		if req.NewDate.After(maxDate) {
 			return nil, errs.ErrDeadlineTooFar
 		}
-	}
-
-	onboarding, err := s.onboardingRepo.GetByID(ctx, onboardingID)
-	if err != nil {
-		return nil, err
 	}
 
 	if onboarding.MentorID == nil || *onboarding.MentorID == 0 {
@@ -53,7 +53,6 @@ func (s *onboardingService) CreateManagerAssessment(ctx context.Context, onboard
 	if onboarding.Mentor != nil {
 		mentorFullName = onboarding.Mentor.FullName
 	} else {
-		
 		mentor, err := s.mentorRepo.GetByID(ctx, mentorID)
 		if err != nil {
 			return nil, err
@@ -90,6 +89,9 @@ func (s *onboardingService) CreateManagerAssessment(ctx context.Context, onboard
 	onboarding.UpdatedAt = now
 
 	
+	if err := s.onboardingRepo.Update(ctx, onboarding); err != nil {
+		return nil, err
+	}
 
 	return &dto.ManagerAssessmentResponse{
 		ID:             assessment.ID,
@@ -108,18 +110,43 @@ func (s *onboardingService) GetManagerAssessment(ctx context.Context, onboarding
 		return nil, errs.ErrInvalidInput
 	}
 
-	if _, err := s.onboardingRepo.GetByID(ctx, onboardingID); err != nil {
+	onboarding, err := s.onboardingRepo.GetByID(ctx, onboardingID)
+	if err != nil {
 		return nil, err
 	}
 
 	assessment, err := s.assessmentRepo.GetLatestByOnboardingID(ctx, onboardingID)
 	if err != nil {
+	
+		if errors.Is(err, errs.ErrAssessmentNotFound) {
+			mentorID := uint(0)
+			mentorFullName := ""
+			if onboarding.MentorID != nil {
+				mentorID = *onboarding.MentorID
+			}
+			if onboarding.Mentor != nil {
+				mentorFullName = onboarding.Mentor.FullName
+			} else if mentorID != 0 {
+				if mentor, mErr := s.mentorRepo.GetByID(ctx, mentorID); mErr == nil {
+					mentorFullName = mentor.FullName
+				}
+			}
+			return &dto.ManagerAssessmentResponse{
+				OnboardingID:   onboardingID,
+				MentorID:       mentorID,
+				MentorFullName: mentorFullName,
+			}, nil
+		}
 		return nil, err
 	}
 
 	mentorFullName := ""
 	if assessment.Mentor != nil {
 		mentorFullName = assessment.Mentor.FullName
+	} else if assessment.MentorID != 0 {
+		if mentor, mErr := s.mentorRepo.GetByID(ctx, assessment.MentorID); mErr == nil {
+			mentorFullName = mentor.FullName
+		}
 	}
 
 	return &dto.ManagerAssessmentResponse{

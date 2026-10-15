@@ -51,3 +51,4 @@ func (r *mentorAssessmentRepository) GetLatestByOnboardingID(ctx context.Context
 	}
 	return &assessment, nil
 }
+

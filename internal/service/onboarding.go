@@ -173,15 +173,21 @@ func (s *onboardingService) GetOnboardingDetails(ctx context.Context, id uint) (
 	}
 
 	for _, t := range tasks {
-		resp.Tasks = append(resp.Tasks, dto.TaskItemResponse{
+		item := dto.TaskItemResponse{
 			ID:             t.ID,
 			Title:          t.Title,
 			Description:    t.Description,
 			Status:         t.Status,
 			Deadline:       t.Deadline,
-			
+			CuratorID:      t.CuratorID,
 			CompletionDate: t.CompletionDate,
-		})
+		}
+		if t.CuratorID != nil && *t.CuratorID != 0 {
+			if mentor, err := s.mentorRepo.GetByID(ctx, *t.CuratorID); err == nil {
+				item.CuratorFullName = mentor.FullName
+			}
+		}
+		resp.Tasks = append(resp.Tasks, item)
 	}
 
 	for _, w := range welcomeProgress {

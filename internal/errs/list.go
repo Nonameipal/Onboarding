@@ -18,5 +18,8 @@ var (
 	ErrInvalidDecision       = errors.New("invalid assessment decision")
 	ErrDeadlineTooFar        = errors.New("new date exceeds 3 months limit")
 	ErrNewDateRequired       = errors.New("new date is required for extension decision")
-	ErrOnboardingHasNoMentor = errors.New("onboarding has no mentor assigned")
+	ErrOnboardingHasNoMentor = errors.New("onboarding has no mentor assigned") 
+	ErrOnboardingUpdate      = errors.New("error in update onboarings") 
+	ErrAsssesstmentNotFoud   =errors.New("error in Assesstment, not found")
+	
 )

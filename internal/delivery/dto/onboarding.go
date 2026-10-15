@@ -47,12 +47,14 @@ type OnboardingDetailsResponse struct {
 }
 
 type TaskItemResponse struct {
-	ID             uint       `json:"id"`
-	Title          string     `json:"title"`
-	Description    string     `json:"description"`
-	Status         string     `json:"status"`
-	Deadline       *time.Time `json:"deadline,omitempty"`
-	CompletionDate *time.Time `json:"completion_date,omitempty"`
+	ID              uint       `json:"id"`
+	Title           string     `json:"title"`
+	Description     string     `json:"description"`
+	Status          string     `json:"status"`
+	Deadline        *time.Time `json:"deadline,omitempty"`
+	CuratorID       *uint      `json:"curator_id,omitempty"`
+	CuratorFullName string     `json:"curator_full_name,omitempty"`
+	CompletionDate  *time.Time `json:"completion_date,omitempty"`
 }
 
 type WelcomeProgressResponse struct {

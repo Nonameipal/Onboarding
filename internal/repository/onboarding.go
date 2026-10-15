@@ -55,6 +55,20 @@ func (r *onboardingRepository) GetByEmployeeID(ctx context.Context, employeeID u
 	return &onboarding, nil
 }
 
+func (r *onboardingRepository) Update(ctx context.Context, onboarding *domain.Onboarding) error {
+	if onboarding == nil || onboarding.ID == 0 {
+		return errs.ErrInvalidInput
+	}
+	// Обновляем только поля онбординга, без каскада по ассоциациям
+	return r.db.WithContext(ctx).Model(onboarding).Updates(map[string]interface{}{
+		"status":            onboarding.Status,
+		"planned_end_date":  onboarding.PlannedEndDate,
+		"actual_end_date":   onboarding.ActualEndDate,
+		"extended_deadline": onboarding.ExtendedDeadline,
+		"updated_at":        onboarding.UpdatedAt,
+	}).Error
+}
+
 func (r *onboardingRepository) ListCards(ctx context.Context) ([]domain.Onboarding, error) {
 	var onboardings []domain.Onboarding
 	err := r.db.WithContext(ctx).
@@ -401,6 +415,3 @@ func (r *onboardingRepository) SeedInitialData(ctx context.Context) error {
 
 	return nil
 }
-
-
-
