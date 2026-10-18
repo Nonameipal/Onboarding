@@ -53,6 +53,7 @@ type TaskItemResponse struct {
 	Status         string     `json:"status"`
 	Deadline       *time.Time `json:"deadline,omitempty"`
 	CompletionDate *time.Time `json:"completion_date,omitempty"`
+	CuratorFullName string     `json:"curator_full_name,omitempty"` 
 }
 
 type WelcomeProgressResponse struct {

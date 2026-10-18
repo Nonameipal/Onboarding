@@ -36,7 +36,12 @@ func (h *Handler) InitRoutes() *gin.Engine {
 		api.DELETE("/tasks/:id", h.DeleteTask)
 		api.POST("/onboardings/:id/manager-assessment", h.CreateManagerAssessment)
 		api.GET("/onboardings/:id/manager-assessment", h.GetManagerAssessment)
-		api.GET("/onboardings/:id", h.GetOnboardingDetails)
+		api.GET("/onboardings/:id", h.GetOnboardingDetails) 
+
+
+		
+		api.GET("/onboardings/:id/final-test", h.GetFinalTest)
+		api.POST("/onboardings/:id/final-test/submit", h.SubmitFinalTest)
 
 		// Welcome section & interactive topics
 		api.GET("/onboardings/:id/welcome", h.GetWelcomeSection)
@@ -46,7 +51,9 @@ func (h *Handler) InitRoutes() *gin.Engine {
 		// Training section & interactive materials
 		api.GET("/onboardings/:id/trainings", h.GetTrainingSection)
 		api.PATCH("/onboardings/:id/trainings/:template_id/toggle", h.ToggleTrainingProgress)
-		api.POST("/onboardings/:id/trainings", h.AddTrainingMaterial)
+		api.POST("/onboardings/:id/trainings", h.AddTrainingMaterial) 
+
+		
 	}
 
 	return router

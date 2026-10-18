@@ -33,8 +33,8 @@ type TaskResponse struct {
 	Status         string     `json:"status"`
 	CreationDate   *time.Time `json:"creation_date,omitempty"`
 	CompletionDate *time.Time `json:"completion_date,omitempty"`
+	CuratorFullName string     `json:"curator_full_name,omitempty"` 
 }
-
 
 type TaskProgressResponse struct {
 	OnboardingID   uint    `json:"onboarding_id"`

@@ -33,6 +33,8 @@ type OnboardingRepository interface {
 	CreateTrainingTemplate(ctx context.Context, template *domain.TrainingTemplate) error
 
 	SeedInitialData(ctx context.Context) error
+	Update(ctx context.Context, onboarding *domain.Onboarding) error 
+	GetFinalTestQuestions(ctx context.Context) ([]domain.Question, error)
 }
 
 type TaskRepository interface {

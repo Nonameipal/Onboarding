@@ -25,9 +25,7 @@ func (r *taskRepository) Create(ctx context.Context, task *domain.Task) error {
 
 func (r *taskRepository) GetByID(ctx context.Context, id uint) (*domain.Task, error) {
 	var task domain.Task
-	err := r.db.WithContext(ctx).
-		Where("id = ?", id).
-		First(&task).Error
+	err := r.db.WithContext(ctx).Preload("Curator").Where("id = ?", id).First(&task).Error
 	if err != nil {
 		if errors.Is(err, gorm.ErrRecordNotFound) {
 			return nil, errs.ErrTaskNotFound
@@ -54,14 +52,8 @@ func (r *taskRepository) Delete(ctx context.Context, id uint) error {
 
 func (r *taskRepository) ListByOnboardingID(ctx context.Context, onboardingID uint) ([]domain.Task, error) {
 	var tasks []domain.Task
-	err := r.db.WithContext(ctx).
-		Where("onboarding_id = ?", onboardingID).
-		Order("creation_date DESC").
-		Find(&tasks).Error
-	if err != nil {
-		return nil, err
-	}
-	return tasks, nil
+	err := r.db.WithContext(ctx).Preload("Curator").Where("onboarding_id = ?", onboardingID).Order("creation_date DESC").Find(&tasks).Error
+	return tasks, err
 }
 
 func (r *taskRepository) CountByOnboardingID(ctx context.Context, onboardingID uint) (total int64, completed int64, err error) {

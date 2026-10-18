@@ -87,11 +87,13 @@ func (s *onboardingService) UpdateTask(ctx context.Context, taskID uint, req dto
 	if req.Status != nil {
 		status := strings.TrimSpace(*req.Status)
 		task.Status = status
-
-		
-		if (status == "Выполнена" || status == "Завершена") && task.CompletionDate == nil {
-			now := time.Now()
-			task.CompletionDate = &now
+		if status == "Выполнена" || status == "Завершена" {
+			if task.CompletionDate == nil {
+				now := time.Now()
+				task.CompletionDate = &now
+			}
+		} else {
+			task.CompletionDate = nil
 		}
 	}
 
@@ -158,7 +160,7 @@ func (s *onboardingService) GetTaskProgress(ctx context.Context, onboardingID ui
 }
 
 func toTaskResponse(t *domain.Task) *dto.TaskResponse {
-	return &dto.TaskResponse{
+	resp := &dto.TaskResponse{
 		ID:             t.ID,
 		OnboardingID:   t.OnboardingID,
 		Title:          t.Title,
@@ -169,4 +171,8 @@ func toTaskResponse(t *domain.Task) *dto.TaskResponse {
 		CreationDate:   t.CreationDate,
 		CompletionDate: t.CompletionDate,
 	}
+	if t.Curator != nil {
+		resp.CuratorFullName = t.Curator.FullName
+	} 
+	return resp
 }

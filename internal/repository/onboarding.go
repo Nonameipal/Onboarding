@@ -24,6 +24,16 @@ func NewOnboardingRepository(db *gorm.DB) ports.OnboardingRepository {
 func (r *onboardingRepository) Create(ctx context.Context, onboarding *domain.Onboarding) error {
 	return r.db.WithContext(ctx).Create(onboarding).Error
 }
+func (r *onboardingRepository) Update(ctx context.Context, onboarding *domain.Onboarding) error {
+	return r.db.WithContext(ctx).Save(onboarding).Error
+}
+
+func (r *onboardingRepository) GetFinalTestQuestions(ctx context.Context) ([]domain.Question, error) {
+	var questions []domain.Question
+	err := r.db.WithContext(ctx).Preload("Options").Find(&questions).Error
+	return questions, err
+}
+
 
 func (r *onboardingRepository) GetByID(ctx context.Context, id uint) (*domain.Onboarding, error) {
 	var onboarding domain.Onboarding

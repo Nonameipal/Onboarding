@@ -1,8 +1,6 @@
 package domain
 
-import (
-	"time"
-)
+import "time"
 
 type Task struct {
 	ID             uint        `gorm:"column:id;primaryKey" json:"id"`
@@ -12,6 +10,7 @@ type Task struct {
 	Description    string      `gorm:"column:description" json:"description"`
 	Deadline       *time.Time  `gorm:"column:deadline" json:"deadline,omitempty"`
 	CuratorID      *uint       `gorm:"column:curator_id" json:"curator_id,omitempty"`
+	Curator        *Mentor     `gorm:"foreignKey:CuratorID" json:"curator,omitempty"` // <- ФИКС ФИО КУРАТОРА
 	Status         string      `gorm:"column:status" json:"status"`
 	CreationDate   *time.Time  `gorm:"column:creation_date" json:"creation_date,omitempty"`
 	CompletionDate *time.Time  `gorm:"column:completion_date" json:"completion_date,omitempty"`

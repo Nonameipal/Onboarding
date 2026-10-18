@@ -30,4 +30,6 @@ type OnboardingService interface {
 
 	CreateManagerAssessment(ctx context.Context, onboardingID uint, req dto.CreateManagerAssessmentRequest) (*dto.ManagerAssessmentResponse, error)
 	GetManagerAssessment(ctx context.Context, onboardingID uint) (*dto.ManagerAssessmentResponse, error)
+	GetFinalTest(ctx context.Context, onboardingID uint) ([]dto.FinalTestQuestion, error)
+	SubmitFinalTest(ctx context.Context, onboardingID uint, req dto.SubmitTestRequest) (*dto.TestResultResponse, error)
 }
