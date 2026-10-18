@@ -43,3 +43,25 @@ func (s *onboardingService) CreateEmployee(ctx context.Context, req dto.CreateEm
 		IsActive:    emp.IsActive,
 	}, nil
 }
+
+func (s *onboardingService) GetEmployees(ctx context.Context) ([]dto.EmployeeResponse, error) {
+    employees, err := s.employeeRepo.List(ctx)
+    if err != nil {
+        return nil, err
+    }
+
+    result := make([]dto.EmployeeResponse, 0, len(employees))
+
+    for _, emp := range employees {
+        result = append(result, dto.EmployeeResponse{
+            ID:          emp.ID,
+            FullName:    emp.FullName,
+            YearOfBirth: emp.YearOfBirth,
+            Phone:       emp.Phone,
+            MentorID:    emp.MentorID,
+            IsActive:    emp.IsActive,
+        })
+    }
+
+    return result, nil
+}

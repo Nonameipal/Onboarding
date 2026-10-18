@@ -7,6 +7,7 @@ import (
 )
 
 type OnboardingService interface {
+	GetEmployees(ctx context.Context) ([]dto.EmployeeResponse, error)	
 	GetMentors(ctx context.Context) ([]dto.MentorItemResponse, error)
 	CreateEmployee(ctx context.Context, req dto.CreateEmployeeRequest) (*dto.EmployeeResponse, error)
 	StartOnboarding(ctx context.Context, req dto.StartOnboardingRequest) (*dto.OnboardingResponse, error)
