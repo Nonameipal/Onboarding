@@ -7,8 +7,20 @@ import (
 )
 
 type OnboardingService interface {
-	GetMentors(ctx context.Context) ([]dto.MentorItemResponse, error)
+	SearchUsers(ctx context.Context, query string) ([]dto.UserResponse, error)
+
+	GetEmployees(ctx context.Context) ([]dto.EmployeeResponse, error)
+	GetEmployeeByID(ctx context.Context, id uint) (*dto.EmployeeResponse, error)
 	CreateEmployee(ctx context.Context, req dto.CreateEmployeeRequest) (*dto.EmployeeResponse, error)
+	UpdateEmployee(ctx context.Context, id uint, req dto.UpdateEmployeeRequest) (*dto.EmployeeResponse, error)
+	DeleteEmployee(ctx context.Context, id uint) error
+
+	GetMentors(ctx context.Context) ([]dto.MentorResponse, error)
+	GetMentorByID(ctx context.Context, id uint) (*dto.MentorResponse, error)
+	CreateMentor(ctx context.Context, req dto.CreateMentorRequest) (*dto.MentorResponse, error)
+	UpdateMentor(ctx context.Context, id uint, req dto.UpdateMentorRequest) (*dto.MentorResponse, error)
+	DeleteMentor(ctx context.Context, id uint) error
+
 	StartOnboarding(ctx context.Context, req dto.StartOnboardingRequest) (*dto.OnboardingResponse, error)
 	GetOnboardingCards(ctx context.Context) ([]dto.OnboardingCardResponse, error)
 	GetOnboardingDetails(ctx context.Context, id uint) (*dto.OnboardingDetailsResponse, error)
@@ -21,7 +33,6 @@ type OnboardingService interface {
 	ToggleTrainingProgress(ctx context.Context, onboardingID uint, trainingTemplateID uint) (*dto.ToggleTrainingResponse, error)
 	AddTrainingMaterial(ctx context.Context, onboardingID uint, req dto.CreateTrainingMaterialRequest) (*dto.TrainingProgressResponse, error)
 
-	SeedInitialData(ctx context.Context) error
 	CreateTask(ctx context.Context, onboardingID uint, req dto.CreateTaskRequest) (*dto.TaskResponse, error)
 	UpdateTask(ctx context.Context, taskID uint, req dto.UpdateTaskRequest) (*dto.TaskResponse, error)
 	DeleteTask(ctx context.Context, taskID uint) error

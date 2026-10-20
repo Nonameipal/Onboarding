@@ -23,6 +23,7 @@ func Run() error {
 	}
 	defer database.CloseConnection(db)
 
+	userRepo := repository.NewUserRepository(db)
 	mentorRepo := repository.NewMentorRepository(db)
 	employeeRepo := repository.NewEmployeeRepository(db)
 	onboardingRepo := repository.NewOnboardingRepository(db)
@@ -30,16 +31,13 @@ func Run() error {
 	assessmentRepo := repository.NewMentorAssessmentRepository(db)
 
 	onboardingService := service.NewOnboardingService(
+		userRepo,
 		mentorRepo,
 		employeeRepo,
 		onboardingRepo,
 		taskRepo,
 		assessmentRepo,
 	)
-	if err := onboardingService.SeedInitialData(context.Background()); err != nil {
-		log.Warn().Err(err).Msg("failed to seed initial onboarding data")
-	}
-
 
 	handler := deliveryHttp.NewHandler(db, onboardingService)
 	router := handler.InitRoutes()

@@ -50,7 +50,7 @@ func (s *onboardingService) CreateTask(ctx context.Context, onboardingID uint, r
 		return nil, err
 	}
 
-	return toTaskResponse(&task), nil
+	return s.toTaskResponse(ctx, &task), nil
 }
 
 func (s *onboardingService) UpdateTask(ctx context.Context, taskID uint, req dto.UpdateTaskRequest) (*dto.TaskResponse, error) {
@@ -93,6 +93,7 @@ func (s *onboardingService) UpdateTask(ctx context.Context, taskID uint, req dto
 				task.CompletionDate = &now
 			}
 		} else {
+			
 			task.CompletionDate = nil
 		}
 	}
@@ -101,7 +102,7 @@ func (s *onboardingService) UpdateTask(ctx context.Context, taskID uint, req dto
 		return nil, err
 	}
 
-	return toTaskResponse(task), nil
+	return s.toTaskResponse(ctx, task), nil
 }
 
 func (s *onboardingService) DeleteTask(ctx context.Context, taskID uint) error {
@@ -127,7 +128,7 @@ func (s *onboardingService) GetTasks(ctx context.Context, onboardingID uint) ([]
 
 	result := make([]dto.TaskResponse, 0, len(tasks))
 	for i := range tasks {
-		result = append(result, *toTaskResponse(&tasks[i]))
+		result = append(result, *s.toTaskResponse(ctx, &tasks[i]))
 	}
 	return result, nil
 }
@@ -159,7 +160,7 @@ func (s *onboardingService) GetTaskProgress(ctx context.Context, onboardingID ui
 	}, nil
 }
 
-func toTaskResponse(t *domain.Task) *dto.TaskResponse {
+func (s *onboardingService) toTaskResponse(ctx context.Context, t *domain.Task) *dto.TaskResponse {
 	resp := &dto.TaskResponse{
 		ID:             t.ID,
 		OnboardingID:   t.OnboardingID,
@@ -171,8 +172,10 @@ func toTaskResponse(t *domain.Task) *dto.TaskResponse {
 		CreationDate:   t.CreationDate,
 		CompletionDate: t.CompletionDate,
 	}
-	if t.Curator != nil {
-		resp.CuratorFullName = t.Curator.FullName
-	} 
+	if t.CuratorID != nil && *t.CuratorID != 0 {
+		if mentor, err := s.mentorRepo.GetByID(ctx, *t.CuratorID); err == nil {
+			resp.CuratorFullName = mentor.FullName
+		}
+	}
 	return resp
 }

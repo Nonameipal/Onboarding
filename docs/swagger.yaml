@@ -1,6 +1,6 @@
 basePath: /
 definitions:
-  dto.CreateEmployeeRequest:
+  Onboarding_internal_delivery_dto.CreateEmployeeRequest:
     properties:
       full_name:
         type: string
@@ -16,7 +16,7 @@ definitions:
     - phone
     - year_of_birth
     type: object
-  dto.CreateManagerAssessmentRequest:
+  Onboarding_internal_delivery_dto.CreateManagerAssessmentRequest:
     properties:
       comment:
         type: string
@@ -27,7 +27,14 @@ definitions:
     required:
     - decision
     type: object
-  dto.CreateTaskRequest:
+  Onboarding_internal_delivery_dto.CreateMentorRequest:
+    properties:
+      user_id:
+        type: integer
+    required:
+    - user_id
+    type: object
+  Onboarding_internal_delivery_dto.CreateTaskRequest:
     properties:
       curator_id:
         type: integer
@@ -42,7 +49,7 @@ definitions:
     required:
     - title
     type: object
-  dto.CreateTrainingMaterialRequest:
+  Onboarding_internal_delivery_dto.CreateTrainingMaterialRequest:
     properties:
       description:
         type: string
@@ -61,7 +68,7 @@ definitions:
     required:
     - material_name
     type: object
-  dto.CreateWelcomeContentRequest:
+  Onboarding_internal_delivery_dto.CreateWelcomeContentRequest:
     properties:
       content:
         type: string
@@ -76,7 +83,7 @@ definitions:
     required:
     - topic
     type: object
-  dto.EmployeeResponse:
+  Onboarding_internal_delivery_dto.EmployeeResponse:
     properties:
       full_name:
         type: string
@@ -84,6 +91,8 @@ definitions:
         type: integer
       is_active:
         type: boolean
+      mentor_full_name:
+        type: string
       mentor_id:
         type: integer
       phone:
@@ -91,7 +100,18 @@ definitions:
       year_of_birth:
         type: integer
     type: object
-  dto.ManagerAssessmentResponse:
+  Onboarding_internal_delivery_dto.FinalTestQuestion:
+    properties:
+      id:
+        type: integer
+      options:
+        items:
+          $ref: '#/definitions/Onboarding_internal_delivery_dto.TestOptionItem'
+        type: array
+      text:
+        type: string
+    type: object
+  Onboarding_internal_delivery_dto.ManagerAssessmentResponse:
     properties:
       assessment_date:
         type: string
@@ -110,7 +130,7 @@ definitions:
       onboarding_id:
         type: integer
     type: object
-  dto.MentorAssessmentItemResponse:
+  Onboarding_internal_delivery_dto.MentorAssessmentItemResponse:
     properties:
       assessment_date:
         type: string
@@ -121,19 +141,29 @@ definitions:
       id:
         type: integer
     type: object
-  dto.MentorItemResponse:
+  Onboarding_internal_delivery_dto.MentorResponse:
     properties:
+      email:
+        type: string
       full_name:
         type: string
       id:
         type: integer
+      phone:
+        type: string
+      user_id:
+        type: integer
     type: object
-  dto.OnboardingCardResponse:
+  Onboarding_internal_delivery_dto.OnboardingCardResponse:
     properties:
       employee_full_name:
         type: string
       employee_id:
         type: integer
+      final_test_date:
+        type: string
+      final_test_passed:
+        type: boolean
       id:
         type: integer
       mentor_full_name:
@@ -155,17 +185,21 @@ definitions:
       year_of_birth:
         type: integer
     type: object
-  dto.OnboardingDetailsResponse:
+  Onboarding_internal_delivery_dto.OnboardingDetailsResponse:
     properties:
       employee_full_name:
         type: string
       employee_id:
         type: integer
+      final_test_date:
+        type: string
+      final_test_passed:
+        type: boolean
       id:
         type: integer
       mentor_assessments:
         items:
-          $ref: '#/definitions/dto.MentorAssessmentItemResponse'
+          $ref: '#/definitions/Onboarding_internal_delivery_dto.MentorAssessmentItemResponse'
         type: array
       mentor_full_name:
         type: string
@@ -181,7 +215,7 @@ definitions:
         type: string
       tasks:
         items:
-          $ref: '#/definitions/dto.TaskItemResponse'
+          $ref: '#/definitions/Onboarding_internal_delivery_dto.TaskItemResponse'
         type: array
       training_completed:
         type: integer
@@ -189,7 +223,7 @@ definitions:
         type: integer
       training_progress:
         items:
-          $ref: '#/definitions/dto.TrainingProgressResponse'
+          $ref: '#/definitions/Onboarding_internal_delivery_dto.TrainingProgressResponse'
         type: array
       training_total:
         type: integer
@@ -199,14 +233,14 @@ definitions:
         type: integer
       welcome_progress:
         items:
-          $ref: '#/definitions/dto.WelcomeProgressResponse'
+          $ref: '#/definitions/Onboarding_internal_delivery_dto.WelcomeProgressResponse'
         type: array
       welcome_total:
         type: integer
       year_of_birth:
         type: integer
     type: object
-  dto.OnboardingResponse:
+  Onboarding_internal_delivery_dto.OnboardingResponse:
     properties:
       employee_id:
         type: integer
@@ -219,17 +253,30 @@ definitions:
       status:
         type: string
     type: object
-  dto.StartOnboardingRequest:
+  Onboarding_internal_delivery_dto.StartOnboardingRequest:
     properties:
       employee_id:
         type: integer
     required:
     - employee_id
     type: object
-  dto.TaskItemResponse:
+  Onboarding_internal_delivery_dto.SubmitTestRequest:
+    properties:
+      answers:
+        additionalProperties:
+          type: integer
+        type: object
+    required:
+    - answers
+    type: object
+  Onboarding_internal_delivery_dto.TaskItemResponse:
     properties:
       completion_date:
         type: string
+      curator_full_name:
+        type: string
+      curator_id:
+        type: integer
       deadline:
         type: string
       description:
@@ -241,7 +288,7 @@ definitions:
       title:
         type: string
     type: object
-  dto.TaskProgressResponse:
+  Onboarding_internal_delivery_dto.TaskProgressResponse:
     properties:
       completed_tasks:
         type: integer
@@ -252,11 +299,13 @@ definitions:
       total_tasks:
         type: integer
     type: object
-  dto.TaskResponse:
+  Onboarding_internal_delivery_dto.TaskResponse:
     properties:
       completion_date:
         type: string
       creation_date:
+        type: string
+      curator_full_name:
         type: string
       curator_id:
         type: integer
@@ -273,7 +322,27 @@ definitions:
       title:
         type: string
     type: object
-  dto.ToggleTrainingResponse:
+  Onboarding_internal_delivery_dto.TestOptionItem:
+    properties:
+      id:
+        type: integer
+      text:
+        type: string
+    type: object
+  Onboarding_internal_delivery_dto.TestResultResponse:
+    properties:
+      correct_count:
+        type: integer
+      passed:
+        type: boolean
+      score_percent:
+        type: integer
+      status:
+        type: string
+      total_questions:
+        type: integer
+    type: object
+  Onboarding_internal_delivery_dto.ToggleTrainingResponse:
     properties:
       completed_count:
         type: integer
@@ -290,7 +359,7 @@ definitions:
       training_template_id:
         type: integer
     type: object
-  dto.ToggleWelcomeResponse:
+  Onboarding_internal_delivery_dto.ToggleWelcomeResponse:
     properties:
       completed_count:
         type: integer
@@ -307,7 +376,7 @@ definitions:
       welcome_content_id:
         type: integer
     type: object
-  dto.TrainingProgressResponse:
+  Onboarding_internal_delivery_dto.TrainingProgressResponse:
     properties:
       completed_status:
         type: string
@@ -332,7 +401,7 @@ definitions:
       training_template_id:
         type: integer
     type: object
-  dto.TrainingSectionResponse:
+  Onboarding_internal_delivery_dto.TrainingSectionResponse:
     properties:
       completed_count:
         type: integer
@@ -340,7 +409,7 @@ definitions:
         type: integer
       materials:
         items:
-          $ref: '#/definitions/dto.TrainingProgressResponse'
+          $ref: '#/definitions/Onboarding_internal_delivery_dto.TrainingProgressResponse'
         type: array
       onboarding_id:
         type: integer
@@ -349,7 +418,29 @@ definitions:
       total_materials:
         type: integer
     type: object
-  dto.UpdateTaskRequest:
+  Onboarding_internal_delivery_dto.UpdateEmployeeRequest:
+    properties:
+      full_name:
+        type: string
+      is_active:
+        type: boolean
+      mentor_id:
+        type: integer
+      phone:
+        type: string
+      year_of_birth:
+        type: integer
+    type: object
+  Onboarding_internal_delivery_dto.UpdateMentorRequest:
+    properties:
+      email:
+        type: string
+      full_name:
+        type: string
+      phone:
+        type: string
+    type: object
+  Onboarding_internal_delivery_dto.UpdateTaskRequest:
     properties:
       curator_id:
         type: integer
@@ -362,7 +453,20 @@ definitions:
       title:
         type: string
     type: object
-  dto.WelcomeProgressResponse:
+  Onboarding_internal_delivery_dto.UserResponse:
+    properties:
+      email:
+        type: string
+      full_name:
+        type: string
+      id:
+        type: integer
+      login:
+        type: string
+      phone:
+        type: string
+    type: object
+  Onboarding_internal_delivery_dto.WelcomeProgressResponse:
     properties:
       completed_status:
         type: string
@@ -383,7 +487,7 @@ definitions:
       welcome_content_id:
         type: integer
     type: object
-  dto.WelcomeSectionResponse:
+  Onboarding_internal_delivery_dto.WelcomeSectionResponse:
     properties:
       completed_count:
         type: integer
@@ -395,7 +499,7 @@ definitions:
         type: integer
       topics:
         items:
-          $ref: '#/definitions/dto.WelcomeProgressResponse'
+          $ref: '#/definitions/Onboarding_internal_delivery_dto.WelcomeProgressResponse'
         type: array
       total_topics:
         type: integer
@@ -408,6 +512,26 @@ info:
   version: "1.0"
 paths:
   /api/v1/employees:
+    get:
+      description: Возвращает список всех новичков
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: Список новичков
+          schema:
+            items:
+              $ref: '#/definitions/Onboarding_internal_delivery_dto.EmployeeResponse'
+            type: array
+        "500":
+          description: Внутренняя ошибка сервера
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      summary: Получить список новичков
+      tags:
+      - Employees
     post:
       consumes:
       - application/json
@@ -418,14 +542,14 @@ paths:
         name: body
         required: true
         schema:
-          $ref: '#/definitions/dto.CreateEmployeeRequest'
+          $ref: '#/definitions/Onboarding_internal_delivery_dto.CreateEmployeeRequest'
       produces:
       - application/json
       responses:
         "201":
           description: Новичок успешно сохранен
           schema:
-            $ref: '#/definitions/dto.EmployeeResponse'
+            $ref: '#/definitions/Onboarding_internal_delivery_dto.EmployeeResponse'
         "400":
           description: Некорректные входные данные
           schema:
@@ -447,10 +571,124 @@ paths:
       summary: Добавить новичка
       tags:
       - Employees
+  /api/v1/employees/{id}:
+    delete:
+      description: Удаляет запись сотрудника по ID
+      parameters:
+      - description: ID новичка
+        in: path
+        name: id
+        required: true
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "204":
+          description: Новичок удален
+        "400":
+          description: Некорректный ID
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "404":
+          description: Новичок не найден
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "500":
+          description: Внутренняя ошибка сервера
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      summary: Удалить новичка
+      tags:
+      - Employees
+    get:
+      description: Возвращает данные новичка по ID
+      parameters:
+      - description: ID новичка
+        in: path
+        name: id
+        required: true
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: Данные новичка
+          schema:
+            $ref: '#/definitions/Onboarding_internal_delivery_dto.EmployeeResponse'
+        "400":
+          description: Некорректный ID
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "404":
+          description: Новичок не найден
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "500":
+          description: Внутренняя ошибка сервера
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      summary: Получить данные новичка
+      tags:
+      - Employees
+    put:
+      consumes:
+      - application/json
+      description: Обновляет данные новичка по ID
+      parameters:
+      - description: ID новичка
+        in: path
+        name: id
+        required: true
+        type: integer
+      - description: Поля для обновления
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/Onboarding_internal_delivery_dto.UpdateEmployeeRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: Новичок успешно обновлен
+          schema:
+            $ref: '#/definitions/Onboarding_internal_delivery_dto.EmployeeResponse'
+        "400":
+          description: Некорректные входные данные
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "404":
+          description: Новичок или ментор не найден
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "500":
+          description: Внутренняя ошибка сервера
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      summary: Редактировать данные новичка
+      tags:
+      - Employees
   /api/v1/mentors:
     get:
-      description: Возвращает список всех наставников для выпадающего списка в окне
-        «Добавить новичка»
+      description: Возвращает список всех наставников
       produces:
       - application/json
       responses:
@@ -458,7 +696,7 @@ paths:
           description: Список наставников
           schema:
             items:
-              $ref: '#/definitions/dto.MentorItemResponse'
+              $ref: '#/definitions/Onboarding_internal_delivery_dto.MentorResponse'
             type: array
         "500":
           description: Внутренняя ошибка сервера
@@ -467,6 +705,167 @@ paths:
               type: string
             type: object
       summary: Список доступных наставников
+      tags:
+      - Mentors
+    post:
+      consumes:
+      - application/json
+      description: Назначает существующего пользователя системы наставником по его
+        ID из таблицы users
+      parameters:
+      - description: 'ID пользователя {user_id: 1}'
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/Onboarding_internal_delivery_dto.CreateMentorRequest'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Наставник назначен
+          schema:
+            $ref: '#/definitions/Onboarding_internal_delivery_dto.MentorResponse'
+        "400":
+          description: Некорректные входные данные
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "404":
+          description: Пользователь не найден
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "409":
+          description: Пользователь уже является наставником
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "500":
+          description: Внутренняя ошибка сервера
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      summary: Создать наставника
+      tags:
+      - Mentors
+  /api/v1/mentors/{id}:
+    delete:
+      description: Мягко удаляет наставника по ID
+      parameters:
+      - description: ID наставника
+        in: path
+        name: id
+        required: true
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "204":
+          description: Наставник удален
+        "400":
+          description: Некорректный ID
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "404":
+          description: Наставник не найден
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "500":
+          description: Внутренняя ошибка сервера
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      summary: Удалить наставника
+      tags:
+      - Mentors
+    get:
+      description: Возвращает данные наставника по ID
+      parameters:
+      - description: ID наставника
+        in: path
+        name: id
+        required: true
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: Данные наставника
+          schema:
+            $ref: '#/definitions/Onboarding_internal_delivery_dto.MentorResponse'
+        "400":
+          description: Некорректный ID
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "404":
+          description: Наставник не найден
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "500":
+          description: Внутренняя ошибка сервера
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      summary: Получить данные наставника
+      tags:
+      - Mentors
+    put:
+      consumes:
+      - application/json
+      description: Обновляет данные наставника по ID
+      parameters:
+      - description: ID наставника
+        in: path
+        name: id
+        required: true
+        type: integer
+      - description: Поля для обновления
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/Onboarding_internal_delivery_dto.UpdateMentorRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: Наставник обновлен
+          schema:
+            $ref: '#/definitions/Onboarding_internal_delivery_dto.MentorResponse'
+        "400":
+          description: Некорректные входные данные
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "404":
+          description: Наставник не найден
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "500":
+          description: Внутренняя ошибка сервера
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      summary: Редактировать данные наставника
       tags:
       - Mentors
   /api/v1/onboardings/{id}:
@@ -485,7 +884,7 @@ paths:
         "200":
           description: Детали онбординга
           schema:
-            $ref: '#/definitions/dto.OnboardingDetailsResponse'
+            $ref: '#/definitions/Onboarding_internal_delivery_dto.OnboardingDetailsResponse'
         "400":
           description: Некорректный ID
           schema:
@@ -507,6 +906,92 @@ paths:
       summary: Детальная информация по карточке онбординга
       tags:
       - Onboarding
+  /api/v1/onboardings/{id}/final-test:
+    get:
+      description: Возвращает вопросы теста. Доступно только после решения руководителя
+        'Онбординг успешно пройден'
+      parameters:
+      - description: ID онбординга
+        in: path
+        name: id
+        required: true
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: Список вопросов теста
+          schema:
+            items:
+              $ref: '#/definitions/Onboarding_internal_delivery_dto.FinalTestQuestion'
+            type: array
+        "400":
+          description: Тест еще не доступен или некорректный ID
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "404":
+          description: Онбординг не найден
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "500":
+          description: Внутренняя ошибка сервера
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      summary: Получить вопросы финального тестирования новичка
+      tags:
+      - Onboarding
+  /api/v1/onboardings/{id}/final-test/submit:
+    post:
+      consumes:
+      - application/json
+      description: Проверяет ответы новичка (проходной балл 80%). При успешной сдаче
+        статус меняется на 'Онбординг успешно завершен'
+      parameters:
+      - description: ID онбординга
+        in: path
+        name: id
+        required: true
+        type: integer
+      - description: Ответы на вопросы
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/Onboarding_internal_delivery_dto.SubmitTestRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: Результаты тестирования со статусом новичка
+          schema:
+            $ref: '#/definitions/Onboarding_internal_delivery_dto.TestResultResponse'
+        "400":
+          description: Тест не доступен или некорректные данные
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "404":
+          description: Онбординг не найден
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "500":
+          description: Внутренняя ошибка сервера
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      summary: Отправить ответы на финальный тест
+      tags:
+      - Onboarding
   /api/v1/onboardings/{id}/manager-assessment:
     get:
       description: Возвращает последнюю оценку руководителя по онбордингу (с автоматическим
@@ -523,7 +1008,7 @@ paths:
         "200":
           description: Оценка руководителя
           schema:
-            $ref: '#/definitions/dto.ManagerAssessmentResponse'
+            $ref: '#/definitions/Onboarding_internal_delivery_dto.ManagerAssessmentResponse'
         "400":
           description: Некорректный ID
           schema:
@@ -562,14 +1047,14 @@ paths:
         name: body
         required: true
         schema:
-          $ref: '#/definitions/dto.CreateManagerAssessmentRequest'
+          $ref: '#/definitions/Onboarding_internal_delivery_dto.CreateManagerAssessmentRequest'
       produces:
       - application/json
       responses:
         "201":
           description: Оценка сохранена
           schema:
-            $ref: '#/definitions/dto.ManagerAssessmentResponse'
+            $ref: '#/definitions/Onboarding_internal_delivery_dto.ManagerAssessmentResponse'
         "400":
           description: Некорректные данные / неверное решение / дата слишком далеко
           schema:
@@ -613,7 +1098,7 @@ paths:
           description: Список задач
           schema:
             items:
-              $ref: '#/definitions/dto.TaskResponse'
+              $ref: '#/definitions/Onboarding_internal_delivery_dto.TaskResponse'
             type: array
         "400":
           description: Некорректный ID
@@ -652,14 +1137,14 @@ paths:
         name: body
         required: true
         schema:
-          $ref: '#/definitions/dto.CreateTaskRequest'
+          $ref: '#/definitions/Onboarding_internal_delivery_dto.CreateTaskRequest'
       produces:
       - application/json
       responses:
         "201":
           description: Задача успешно создана
           schema:
-            $ref: '#/definitions/dto.TaskResponse'
+            $ref: '#/definitions/Onboarding_internal_delivery_dto.TaskResponse'
         "400":
           description: Некорректные входные данные
           schema:
@@ -696,7 +1181,7 @@ paths:
         "200":
           description: Прогресс задач
           schema:
-            $ref: '#/definitions/dto.TaskProgressResponse'
+            $ref: '#/definitions/Onboarding_internal_delivery_dto.TaskProgressResponse'
         "400":
           description: Некорректный ID
           schema:
@@ -733,7 +1218,7 @@ paths:
         "200":
           description: OK
           schema:
-            $ref: '#/definitions/dto.TrainingSectionResponse'
+            $ref: '#/definitions/Onboarding_internal_delivery_dto.TrainingSectionResponse'
         "400":
           description: Bad Request
           schema:
@@ -771,14 +1256,14 @@ paths:
         name: body
         required: true
         schema:
-          $ref: '#/definitions/dto.CreateTrainingMaterialRequest'
+          $ref: '#/definitions/Onboarding_internal_delivery_dto.CreateTrainingMaterialRequest'
       produces:
       - application/json
       responses:
         "201":
           description: Created
           schema:
-            $ref: '#/definitions/dto.TrainingProgressResponse'
+            $ref: '#/definitions/Onboarding_internal_delivery_dto.TrainingProgressResponse'
         "400":
           description: Bad Request
           schema:
@@ -821,7 +1306,7 @@ paths:
         "200":
           description: OK
           schema:
-            $ref: '#/definitions/dto.ToggleTrainingResponse'
+            $ref: '#/definitions/Onboarding_internal_delivery_dto.ToggleTrainingResponse'
         "400":
           description: Bad Request
           schema:
@@ -859,7 +1344,7 @@ paths:
         "200":
           description: OK
           schema:
-            $ref: '#/definitions/dto.WelcomeSectionResponse'
+            $ref: '#/definitions/Onboarding_internal_delivery_dto.WelcomeSectionResponse'
         "400":
           description: Bad Request
           schema:
@@ -902,7 +1387,7 @@ paths:
         "200":
           description: OK
           schema:
-            $ref: '#/definitions/dto.ToggleWelcomeResponse'
+            $ref: '#/definitions/Onboarding_internal_delivery_dto.ToggleWelcomeResponse'
         "400":
           description: Bad Request
           schema:
@@ -935,7 +1420,7 @@ paths:
           description: Список карточек онбординга
           schema:
             items:
-              $ref: '#/definitions/dto.OnboardingCardResponse'
+              $ref: '#/definitions/Onboarding_internal_delivery_dto.OnboardingCardResponse'
             type: array
         "500":
           description: Внутренняя ошибка сервера
@@ -957,14 +1442,14 @@ paths:
         name: body
         required: true
         schema:
-          $ref: '#/definitions/dto.StartOnboardingRequest'
+          $ref: '#/definitions/Onboarding_internal_delivery_dto.StartOnboardingRequest'
       produces:
       - application/json
       responses:
         "201":
           description: Процесс онбординга успешно запущен
           schema:
-            $ref: '#/definitions/dto.OnboardingResponse'
+            $ref: '#/definitions/Onboarding_internal_delivery_dto.OnboardingResponse'
         "400":
           description: Некорректный запрос
           schema:
@@ -1049,14 +1534,14 @@ paths:
         name: body
         required: true
         schema:
-          $ref: '#/definitions/dto.UpdateTaskRequest'
+          $ref: '#/definitions/Onboarding_internal_delivery_dto.UpdateTaskRequest'
       produces:
       - application/json
       responses:
         "200":
           description: Задача обновлена
           schema:
-            $ref: '#/definitions/dto.TaskResponse'
+            $ref: '#/definitions/Onboarding_internal_delivery_dto.TaskResponse'
         "400":
           description: Некорректные входные данные
           schema:
@@ -1078,6 +1563,38 @@ paths:
       summary: Редактировать задачу
       tags:
       - Tasks
+  /api/v1/users:
+    get:
+      description: 'Поиск пользователей по логину: при вводе символов логина возвращает
+        список подходящих пользователей для выпадающего списка, чтобы выбрать нужного
+        и получить его user_id для создания наставника'
+      parameters:
+      - description: Логин или подстрока логина для поиска (как в Google)
+        in: query
+        name: login
+        type: string
+      - description: Поисковый запрос (альтернативный параметр)
+        in: query
+        name: search
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: Список найденных пользователей для выбора
+          schema:
+            items:
+              $ref: '#/definitions/Onboarding_internal_delivery_dto.UserResponse'
+            type: array
+        "500":
+          description: Внутренняя ошибка сервера
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      summary: Живой поиск пользователей по логину (autocomplete как в Google)
+      tags:
+      - Users
   /api/v1/welcome/materials:
     post:
       consumes:
@@ -1089,14 +1606,14 @@ paths:
         name: body
         required: true
         schema:
-          $ref: '#/definitions/dto.CreateWelcomeContentRequest'
+          $ref: '#/definitions/Onboarding_internal_delivery_dto.CreateWelcomeContentRequest'
       produces:
       - application/json
       responses:
         "201":
           description: Created
           schema:
-            $ref: '#/definitions/dto.WelcomeProgressResponse'
+            $ref: '#/definitions/Onboarding_internal_delivery_dto.WelcomeProgressResponse'
         "400":
           description: Bad Request
           schema:

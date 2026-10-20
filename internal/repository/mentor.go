@@ -3,6 +3,7 @@ package repository
 import (
 	"context"
 	"errors"
+	"time"
 
 	"Onboarding/internal/domain"
 	"Onboarding/internal/errs"
@@ -43,4 +44,40 @@ func (r *mentorRepository) GetByID(ctx context.Context, id uint) (*domain.Mentor
 		return nil, err
 	}
 	return &mentor, nil
+}
+
+func (r *mentorRepository) GetByExternalID(ctx context.Context, extID string) (*domain.Mentor, error) {
+	var mentor domain.Mentor
+	err := r.db.WithContext(ctx).
+		Where("external_id = ?", extID).
+		First(&mentor).Error
+	if err != nil {
+		if errors.Is(err, gorm.ErrRecordNotFound) {
+			return nil, errs.ErrMentorNotFound
+		}
+		return nil, err
+	}
+	return &mentor, nil
+}
+
+func (r *mentorRepository) Create(ctx context.Context, mentor *domain.Mentor) error {
+	return r.db.WithContext(ctx).Create(mentor).Error
+}
+
+func (r *mentorRepository) Update(ctx context.Context, mentor *domain.Mentor) error {
+	return r.db.WithContext(ctx).Save(mentor).Error
+}
+
+func (r *mentorRepository) Delete(ctx context.Context, id uint) error {
+	now := time.Now()
+	res := r.db.WithContext(ctx).Model(&domain.Mentor{}).
+		Where("id = ? AND deleted_at IS NULL", id).
+		Update("deleted_at", &now)
+	if res.Error != nil {
+		return res.Error
+	}
+	if res.RowsAffected == 0 {
+		return errs.ErrMentorNotFound
+	}
+	return nil
 }

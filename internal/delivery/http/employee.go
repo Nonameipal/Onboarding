@@ -4,9 +4,51 @@ import (
 	"net/http"
 
 	"Onboarding/internal/delivery/dto"
+	"Onboarding/internal/errs"
 
 	"github.com/gin-gonic/gin"
 )
+
+// @Summary Получить список новичков
+// @Description Возвращает список всех новичков
+// @Tags Employees
+// @Produce json
+// @Success 200 {array} dto.EmployeeResponse "Список новичков"
+// @Failure 500 {object} map[string]string "Внутренняя ошибка сервера"
+// @Router /api/v1/employees [get]
+func (h *Handler) GetEmployees(c *gin.Context) {
+	employees, err := h.onboardingService.GetEmployees(c.Request.Context())
+	if err != nil {
+		RespondWithError(c, err)
+		return
+	}
+	c.JSON(http.StatusOK, employees)
+}
+
+// @Summary Получить данные новичка
+// @Description Возвращает данные новичка по ID
+// @Tags Employees
+// @Produce json
+// @Param id path int true "ID новичка"
+// @Success 200 {object} dto.EmployeeResponse "Данные новичка"
+// @Failure 400 {object} map[string]string "Некорректный ID"
+// @Failure 404 {object} map[string]string "Новичок не найден"
+// @Failure 500 {object} map[string]string "Внутренняя ошибка сервера"
+// @Router /api/v1/employees/{id} [get]
+func (h *Handler) GetEmployeeByID(c *gin.Context) {
+	id, err := parseIDParam(c, "id")
+	if err != nil {
+		RespondWithError(c, errs.ErrInvalidInput)
+		return
+	}
+
+	emp, err := h.onboardingService.GetEmployeeByID(c.Request.Context(), id)
+	if err != nil {
+		RespondWithError(c, err)
+		return
+	}
+	c.JSON(http.StatusOK, emp)
+}
 
 // @Summary Добавить новичка
 // @Description Создает запись нового сотрудника и привязывает выбранного наставника
@@ -22,10 +64,7 @@ import (
 func (h *Handler) CreateEmployee(c *gin.Context) {
 	var req dto.CreateEmployeeRequest
 	if err := c.ShouldBindJSON(&req); err != nil {
-		c.JSON(http.StatusBadRequest, gin.H{
-			"error": "Некорректные входные данные.",
-			"details": err.Error(),
-		})
+		RespondWithError(c, errs.ErrInvalidInput)
 		return
 	}
 
@@ -35,4 +74,60 @@ func (h *Handler) CreateEmployee(c *gin.Context) {
 		return
 	}
 	c.JSON(http.StatusCreated, res)
+}
+
+// @Summary Редактировать данные новичка
+// @Description Обновляет данные новичка по ID
+// @Tags Employees
+// @Accept json
+// @Produce json
+// @Param id path int true "ID новичка"
+// @Param body body dto.UpdateEmployeeRequest true "Поля для обновления"
+// @Success 200 {object} dto.EmployeeResponse "Новичок успешно обновлен"
+// @Failure 400 {object} map[string]string "Некорректные входные данные"
+// @Failure 404 {object} map[string]string "Новичок или ментор не найден"
+// @Failure 500 {object} map[string]string "Внутренняя ошибка сервера"
+// @Router /api/v1/employees/{id} [put]
+func (h *Handler) UpdateEmployee(c *gin.Context) {
+	id, err := parseIDParam(c, "id")
+	if err != nil {
+		RespondWithError(c, errs.ErrInvalidInput)
+		return
+	}
+
+	var req dto.UpdateEmployeeRequest
+	if err := c.ShouldBindJSON(&req); err != nil {
+		RespondWithError(c, errs.ErrInvalidInput)
+		return
+	}
+
+	res, err := h.onboardingService.UpdateEmployee(c.Request.Context(), id, req)
+	if err != nil {
+		RespondWithError(c, err)
+		return
+	}
+	c.JSON(http.StatusOK, res)
+}
+
+// @Summary Удалить новичка
+// @Description Удаляет запись сотрудника по ID
+// @Tags Employees
+// @Produce json
+// @Param id path int true "ID новичка"
+// @Success 204 "Новичок удален"
+// @Failure 400 {object} map[string]string "Некорректный ID"
+// @Failure 404 {object} map[string]string "Новичок не найден"
+// @Failure 500 {object} map[string]string "Внутренняя ошибка сервера"
+// @Router /api/v1/employees/{id} [delete]
+func (h *Handler) DeleteEmployee(c *gin.Context) {
+	id, err := parseIDParam(c, "id")
+	if err != nil {
+		RespondWithError(c, errs.ErrInvalidInput)
+		return
+	}
+	if err := h.onboardingService.DeleteEmployee(c.Request.Context(), id); err != nil {
+		RespondWithError(c, err)
+		return
+	}
+	c.Status(http.StatusNoContent)
 }

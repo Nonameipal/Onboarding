@@ -12,12 +12,13 @@ type TestOptionItem struct {
 }
 
 type SubmitTestRequest struct {
-	Answers map[uint]uint `json:"answers" binding:"required"` 
+	Answers map[uint]uint `json:"answers" binding:"required"`
 }
 
 type TestResultResponse struct {
-	Passed        bool `json:"passed"`
-	CorrectCount  int  `json:"correct_count"`
-	TotalQuestions int `json:"total_questions"`
-	ScorePercent  int  `json:"score_percent"`
+	Status         string `json:"status"`
+	Passed         bool   `json:"passed"`
+	CorrectCount   int    `json:"correct_count"`
+	TotalQuestions int    `json:"total_questions"`
+	ScorePercent   int    `json:"score_percent"`
 }

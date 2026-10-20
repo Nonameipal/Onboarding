@@ -17,23 +17,22 @@ func RespondWithError(c *gin.Context, err error) {
 		errors.Is(err, errs.ErrOnboardingNotFound),
 		errors.Is(err, errs.ErrWelcomeContentNotFound),
 		errors.Is(err, errs.ErrTrainingTemplateNotFound),
-		errors.Is(err, errs.ErrTaskNotFound),       
-		errors.Is(err, errs.ErrAssessmentNotFound): 
+		errors.Is(err, errs.ErrTaskNotFound),
+		errors.Is(err, errs.ErrAssessmentNotFound):
 		c.JSON(http.StatusNotFound, gin.H{"error": err.Error()})
 	case errors.Is(err, errs.ErrInvalidInput),
-		errors.Is(err, errs.ErrInvalidDecision), 
-		errors.Is(err, errs.ErrDeadlineTooFar), 
-		errors.Is(err, errs.ErrNewDateRequired): 
-
+		errors.Is(err, errs.ErrInvalidDecision),
+		errors.Is(err, errs.ErrDeadlineTooFar),
+		errors.Is(err, errs.ErrNewDateRequired),
+		errors.Is(err, errs.ErrFinalTestNotAvailable):
 		c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
-	case errors.Is(err, errs.ErrOnboardingAlreadyStarted):
+	case errors.Is(err, errs.ErrOnboardingAlreadyStarted),
+		errors.Is(err, errs.ErrMentorAlreadyExists):
 		c.JSON(http.StatusConflict, gin.H{"error": err.Error()})
-
-	case errors.Is(err, errs.ErrEmployeeHasNoMentor):
+	case errors.Is(err, errs.ErrEmployeeHasNoMentor),
+		errors.Is(err, errs.ErrOnboardingHasNoMentor):
 		c.JSON(http.StatusUnprocessableEntity, gin.H{"error": err.Error()})
-		
 	default:
-	
 		c.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
 	}
 }

@@ -6,15 +6,26 @@ import (
 	"Onboarding/internal/domain"
 )
 
+type UserRepository interface {
+	Search(ctx context.Context, query string, limit int) ([]domain.User, error)
+	GetByID(ctx context.Context, id uint) (*domain.User, error)
+}
+
 type MentorRepository interface {
 	List(ctx context.Context) ([]domain.Mentor, error)
 	GetByID(ctx context.Context, id uint) (*domain.Mentor, error)
+	GetByExternalID(ctx context.Context, extID string) (*domain.Mentor, error)
+	Create(ctx context.Context, mentor *domain.Mentor) error
+	Update(ctx context.Context, mentor *domain.Mentor) error
+	Delete(ctx context.Context, id uint) error
 }
 
 type EmployeeRepository interface {
 	Create(ctx context.Context, employee *domain.Employee) error
 	GetByID(ctx context.Context, id uint) (*domain.Employee, error)
 	List(ctx context.Context) ([]domain.Employee, error)
+	Update(ctx context.Context, employee *domain.Employee) error
+	Delete(ctx context.Context, id uint) error
 }
 
 type OnboardingRepository interface {
@@ -23,6 +34,7 @@ type OnboardingRepository interface {
 	GetByEmployeeID(ctx context.Context, employeeID uint) (*domain.Onboarding, error)
 	ListCards(ctx context.Context) ([]domain.Onboarding, error)
 	GetDetails(ctx context.Context, id uint) (*domain.Onboarding, []domain.Task, []domain.WelcomeProgress, []domain.TrainingProgress, []domain.MentorAssessment, error)
+	Update(ctx context.Context, onboarding *domain.Onboarding) error
 
 	EnsureWelcomeProgress(ctx context.Context, employeeID uint) ([]domain.WelcomeProgress, error)
 	ToggleWelcomeProgress(ctx context.Context, employeeID uint, welcomeContentID uint) (*domain.WelcomeProgress, error)
@@ -32,8 +44,6 @@ type OnboardingRepository interface {
 	ToggleTrainingProgress(ctx context.Context, employeeID uint, trainingTemplateID uint) (*domain.TrainingProgress, error)
 	CreateTrainingTemplate(ctx context.Context, template *domain.TrainingTemplate) error
 
-	SeedInitialData(ctx context.Context) error
-	Update(ctx context.Context, onboarding *domain.Onboarding) error 
 	GetFinalTestQuestions(ctx context.Context) ([]domain.Question, error)
 }
 
@@ -48,8 +58,5 @@ type TaskRepository interface {
 
 type MentorAssessmentRepository interface {
 	Create(ctx context.Context, assessment *domain.MentorAssessment) error
-	GetByOnboardingID(ctx context.Context, onboardingID uint) ([]domain.MentorAssessment, error)
-	
 	GetLatestByOnboardingID(ctx context.Context, onboardingID uint) (*domain.MentorAssessment, error)
-    
 }

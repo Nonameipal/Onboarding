@@ -25,8 +25,23 @@ func (h *Handler) InitRoutes() *gin.Engine {
 
 	api := router.Group("/api/v1")
 	{
+		// Users search for mentor selection
+		api.GET("/users", h.SearchUsers)
+
+		// Mentors CRUD
 		api.GET("/mentors", h.GetMentors)
+		api.POST("/mentors", h.CreateMentor)
+		api.GET("/mentors/:id", h.GetMentorByID)
+		api.PUT("/mentors/:id", h.UpdateMentor)
+		api.DELETE("/mentors/:id", h.DeleteMentor)
+
+		// Employees CRUD
+		api.GET("/employees", h.GetEmployees)
 		api.POST("/employees", h.CreateEmployee)
+		api.GET("/employees/:id", h.GetEmployeeByID)
+		api.PUT("/employees/:id", h.UpdateEmployee)
+		api.DELETE("/employees/:id", h.DeleteEmployee)
+
 		api.POST("/onboardings/start", h.StartOnboarding)
 		api.GET("/onboardings/cards", h.GetOnboardingCards)
 		api.POST("/onboardings/:id/tasks", h.CreateTask)
@@ -36,10 +51,8 @@ func (h *Handler) InitRoutes() *gin.Engine {
 		api.DELETE("/tasks/:id", h.DeleteTask)
 		api.POST("/onboardings/:id/manager-assessment", h.CreateManagerAssessment)
 		api.GET("/onboardings/:id/manager-assessment", h.GetManagerAssessment)
-		api.GET("/onboardings/:id", h.GetOnboardingDetails) 
+		api.GET("/onboardings/:id", h.GetOnboardingDetails)
 
-
-		
 		api.GET("/onboardings/:id/final-test", h.GetFinalTest)
 		api.POST("/onboardings/:id/final-test/submit", h.SubmitFinalTest)
 
@@ -51,9 +64,7 @@ func (h *Handler) InitRoutes() *gin.Engine {
 		// Training section & interactive materials
 		api.GET("/onboardings/:id/trainings", h.GetTrainingSection)
 		api.PATCH("/onboardings/:id/trainings/:template_id/toggle", h.ToggleTrainingProgress)
-		api.POST("/onboardings/:id/trainings", h.AddTrainingMaterial) 
-
-		
+		api.POST("/onboardings/:id/trainings", h.AddTrainingMaterial)
 	}
 
 	return router

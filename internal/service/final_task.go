@@ -6,11 +6,18 @@ import (
 	"time"
 
 	"Onboarding/internal/delivery/dto"
+	"Onboarding/internal/errs"
 )
 
 func (s *onboardingService) GetFinalTest(ctx context.Context, onboardingID uint) ([]dto.FinalTestQuestion, error) {
-	if _, err := s.onboardingRepo.GetByID(ctx, onboardingID); err != nil {
+	onboarding, err := s.onboardingRepo.GetByID(ctx, onboardingID)
+	if err != nil {
 		return nil, err
+	}
+
+	// По ТЗ: тест становится доступным после решения "Онбординг успешно пройден"
+	if onboarding.Status != dto.DecisionPassed && onboarding.Status != "Онбординг успешно завершен" {
+		return nil, errs.ErrFinalTestNotAvailable
 	}
 
 	questions, err := s.onboardingRepo.GetFinalTestQuestions(ctx)
@@ -20,7 +27,7 @@ func (s *onboardingService) GetFinalTest(ctx context.Context, onboardingID uint)
 
 	var res []dto.FinalTestQuestion
 	for _, q := range questions {
-		item := dto.FinalTestQuestion{ID: q.ID, Text: q.Text, Options: make([]dto.TestOptionItem, 0)}
+		item := dto.FinalTestQuestion{ID: q.ID, Text: q.Text, Options: make([]dto.TestOptionItem, 0, len(q.Options))}
 		for _, opt := range q.Options {
 			item.Options = append(item.Options, dto.TestOptionItem{ID: opt.ID, Text: opt.Text})
 		}
@@ -33,6 +40,10 @@ func (s *onboardingService) SubmitFinalTest(ctx context.Context, onboardingID ui
 	onboarding, err := s.onboardingRepo.GetByID(ctx, onboardingID)
 	if err != nil {
 		return nil, err
+	}
+
+	if onboarding.Status != dto.DecisionPassed && onboarding.Status != "Онбординг успешно завершен" {
+		return nil, errs.ErrFinalTestNotAvailable
 	}
 
 	questions, err := s.onboardingRepo.GetFinalTestQuestions(ctx)
@@ -63,10 +74,20 @@ func (s *onboardingService) SubmitFinalTest(ctx context.Context, onboardingID ui
 	onboarding.FinalTestPassed = passed
 	now := time.Now()
 	onboarding.FinalTestDate = &now
-	if passed && onboarding.Status == "Онбординг запущен" {
-		onboarding.Status = "Тест пройден, ожидание оценки"
+	onboarding.UpdatedAt = now
+
+	statusText := "Тест не сдан (требуется пересдача)"
+	if passed {
+		onboarding.Status = "Онбординг успешно завершен"
+		statusText = "Онбординг успешно завершен"
 	}
 	_ = s.onboardingRepo.Update(ctx, onboarding)
 
-	return &dto.TestResultResponse{Passed: passed, CorrectCount: correctCount, TotalQuestions: total, ScorePercent: score}, nil
+	return &dto.TestResultResponse{
+		Status:         statusText,
+		Passed:         passed,
+		CorrectCount:   correctCount,
+		TotalQuestions: total,
+		ScorePercent:   score,
+	}, nil
 }

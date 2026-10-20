@@ -3,6 +3,7 @@ package repository
 import (
 	"context"
 	"errors"
+	"time"
 
 	"Onboarding/internal/domain"
 	"Onboarding/internal/errs"
@@ -49,4 +50,25 @@ func (r *employeeRepository) List(ctx context.Context) ([]domain.Employee, error
 		return nil, err
 	}
 	return employees, nil
+}
+
+func (r *employeeRepository) Update(ctx context.Context, employee *domain.Employee) error {
+	return r.db.WithContext(ctx).Save(employee).Error
+}
+
+func (r *employeeRepository) Delete(ctx context.Context, id uint) error {
+	now := time.Now()
+	res := r.db.WithContext(ctx).Model(&domain.Employee{}).
+		Where("id = ? AND deleted_at IS NULL", id).
+		Updates(map[string]interface{}{
+			"deleted_at": &now,
+			"is_active":  false,
+		})
+	if res.Error != nil {
+		return res.Error
+	}
+	if res.RowsAffected == 0 {
+		return errs.ErrEmployeeNotFound
+	}
+	return nil
 }
