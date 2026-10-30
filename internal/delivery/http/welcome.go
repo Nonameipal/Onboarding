@@ -92,3 +92,76 @@ func (h *Handler) CreateWelcomeContent(c *gin.Context) {
 	}
 	c.JSON(http.StatusCreated, res)
 }
+
+// @Summary Редактировать материал Welcome
+// @Description Обновляет существующий материал блока Welcome по ID
+// @Tags Welcome
+// @Accept json
+// @Produce json
+// @Param id path int true "ID материала Welcome"
+// @Param body body dto.UpdateWelcomeContentRequest true "Данные для обновления"
+// @Success 200 {object} dto.WelcomeProgressResponse
+// @Failure 400 {object} map[string]string
+// @Failure 404 {object} map[string]string
+// @Failure 500 {object} map[string]string
+// @Router /api/v1/welcome/materials/{id} [put]
+func (h *Handler) UpdateWelcomeContent(c *gin.Context) {
+	id, err := parseIDParam(c, "id")
+	if err != nil {
+		RespondWithError(c, errs.ErrInvalidInput)
+		return
+	}
+
+	var req dto.UpdateWelcomeContentRequest
+	if err := c.ShouldBindJSON(&req); err != nil {
+		RespondWithError(c, errs.ErrInvalidInput)
+		return
+	}
+
+	res, err := h.onboardingService.UpdateWelcomeContent(c.Request.Context(), id, req)
+	if err != nil {
+		RespondWithError(c, err)
+		return
+	}
+	c.JSON(http.StatusOK, res)
+}
+
+// @Summary Удалить материал Welcome (мягкое удаление)
+// @Description Помечает материал блока Welcome как удалённый (deleted_at)
+// @Tags Welcome
+// @Produce json
+// @Param id path int true "ID материала Welcome"
+// @Success 204 "Материал удалён"
+// @Failure 400 {object} map[string]string
+// @Failure 404 {object} map[string]string
+// @Failure 500 {object} map[string]string
+// @Router /api/v1/welcome/materials/{id} [delete]
+func (h *Handler) DeleteWelcomeContent(c *gin.Context) {
+	id, err := parseIDParam(c, "id")
+	if err != nil {
+		RespondWithError(c, errs.ErrInvalidInput)
+		return
+	}
+
+	if err := h.onboardingService.DeleteWelcomeContent(c.Request.Context(), id); err != nil {
+		RespondWithError(c, err)
+		return
+	}
+	c.Status(http.StatusNoContent)
+}
+
+// @Summary Получить список всех материалов Welcome
+// @Description Возвращает все активные (не удалённые) материалы блока Welcome для HR/админки
+// @Tags Welcome
+// @Produce json
+// @Success 200 {array} dto.WelcomeContentResponse
+// @Failure 500 {object} map[string]string
+// @Router /api/v1/welcome/materials [get]
+func (h *Handler) ListWelcomeContents(c *gin.Context) {
+	res, err := h.onboardingService.ListWelcomeContents(c.Request.Context())
+	if err != nil {
+		RespondWithError(c, err)
+		return
+	}
+	c.JSON(http.StatusOK, res)
+}

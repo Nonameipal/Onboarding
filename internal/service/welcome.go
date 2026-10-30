@@ -119,3 +119,82 @@ func (s *onboardingService) CreateWelcomeContent(ctx context.Context, req dto.Cr
 		CompletedStatus:  "Не пройден",
 	}, nil
 }
+
+func (s *onboardingService) UpdateWelcomeContent(
+	ctx context.Context,
+	id uint,
+	req dto.UpdateWelcomeContentRequest,
+) (*dto.WelcomeProgressResponse, error) {
+
+	if id == 0 {
+		return nil, errs.ErrInvalidInput
+	}
+
+	topic := strings.TrimSpace(req.Topic)
+	if topic == "" {
+		return nil, errs.ErrInvalidInput
+	}
+
+	format := strings.TrimSpace(req.FileFormat)
+	if format == "" {
+		format = "link"
+	}
+
+	content := domain.WelcomeContent{
+		Topic:      topic,
+		Content:    strings.TrimSpace(req.Content),
+		FileName:   strings.TrimSpace(req.FileName),
+		FileFormat: format,
+		FilePath:   strings.TrimSpace(req.FilePath),
+	}
+
+	if err := s.onboardingRepo.UpdateWelcomeContent(ctx, id, &content); err != nil {
+		return nil, err
+	}
+
+	return &dto.WelcomeProgressResponse{
+		WelcomeContentID: id,
+		Topic:            content.Topic,
+		Content:          content.Content,
+		FileName:         content.FileName,
+		FileFormat:       content.FileFormat,
+		FilePath:         content.FilePath,
+		CompletedStatus:  "Не пройден",
+	}, nil
+}
+
+func (s *onboardingService) DeleteWelcomeContent(
+	ctx context.Context,
+	id uint,
+) error {
+
+	if id == 0 {
+		return errs.ErrInvalidInput
+	}
+
+	if err := s.onboardingRepo.DeleteWelcomeContent(ctx, id); err != nil {
+		return err
+	}
+
+	return nil
+}
+
+func (s *onboardingService) ListWelcomeContents(ctx context.Context) ([]dto.WelcomeContentResponse, error) {
+	contents, err := s.onboardingRepo.ListWelcomeContents(ctx)
+	if err != nil {
+		return nil, err
+	}
+
+	result := make([]dto.WelcomeContentResponse, 0, len(contents))
+	for _, c := range contents {
+		result = append(result, dto.WelcomeContentResponse{
+			ID:         c.ID,
+			Topic:      c.Topic,
+			Content:    c.Content,
+			FileName:   c.FileName,
+			FileFormat: c.FileFormat,
+			FilePath:   c.FilePath,
+		})
+	}
+	return result, nil
+}

@@ -43,3 +43,23 @@ type ToggleTrainingResponse struct {
 	Percent            int        `json:"percent"`
 	OverallProgress    int        `json:"overall_progress"`
 }
+
+type UpdateTrainingMaterialRequest struct {
+	MaterialName string `json:"material_name"`
+	Description  string `json:"description"`
+	FileName     string `json:"file_name"`
+	FileFormat   string `json:"file_format"`
+	FilePath     string `json:"file_path"`
+	IsRequired   bool   `json:"is_required"`
+}
+
+type TrainingTemplateResponse struct {
+	ID           uint   `json:"id"`
+	MaterialName string `json:"material_name"`
+	Description  string `json:"description"`
+	FileName     string `json:"file_name"`
+	FileFormat   string `json:"file_format"`
+	FilePath     string `json:"file_path"`
+	IsRequired   bool   `json:"is_required"`
+	OrderNumber  int    `json:"order_number"`
+}

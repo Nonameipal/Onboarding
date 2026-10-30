@@ -96,3 +96,25 @@ func (r *onboardingRepository) ToggleTrainingProgress(ctx context.Context, emplo
 func (r *onboardingRepository) CreateTrainingTemplate(ctx context.Context, template *domain.TrainingTemplate) error {
 	return r.db.WithContext(ctx).Create(template).Error
 }
+
+func (r *onboardingRepository) UpdateTrainingTemplate(ctx context.Context, id uint, template *domain.TrainingTemplate) error {
+	return r.db.WithContext(ctx).Model(&domain.TrainingTemplate{}).
+		Where("id = ? AND deleted_at IS NULL", id).
+		Updates(template).Error
+}
+
+func (r *onboardingRepository) DeleteTrainingTemplate(ctx context.Context, id uint) error {
+	now := time.Now()
+	return r.db.WithContext(ctx).Model(&domain.TrainingTemplate{}).
+		Where("id = ? AND deleted_at IS NULL", id).
+		Update("deleted_at", now).Error
+}
+
+func (r *onboardingRepository) ListTrainingTemplates(ctx context.Context) ([]domain.TrainingTemplate, error) {
+	var templates []domain.TrainingTemplate
+	err := r.db.WithContext(ctx).
+		Where("deleted_at IS NULL").
+		Order("order_number ASC, id ASC").
+		Find(&templates).Error
+	return templates, err
+}

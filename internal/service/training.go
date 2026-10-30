@@ -152,3 +152,72 @@ func (s *onboardingService) AddTrainingMaterial(ctx context.Context, onboardingI
 		CompletedStatus:    "Не пройден",
 	}, nil
 }
+
+func (s *onboardingService) UpdateTrainingTemplate(ctx context.Context, id uint, req dto.UpdateTrainingMaterialRequest) (*dto.TrainingProgressResponse, error) {
+	if id == 0 {
+		return nil, errs.ErrInvalidInput
+	}
+
+	materialName := strings.TrimSpace(req.MaterialName)
+	if materialName == "" {
+		return nil, errs.ErrInvalidInput
+	}
+
+	format := strings.TrimSpace(req.FileFormat)
+	if format == "" {
+		format = "link"
+	}
+
+	template := domain.TrainingTemplate{
+		MaterialName: materialName,
+		Description:  strings.TrimSpace(req.Description),
+		FileName:     strings.TrimSpace(req.FileName),
+		FileFormat:   format,
+		FilePath:     strings.TrimSpace(req.FilePath),
+		IsRequired:   req.IsRequired,
+	}
+
+	if err := s.onboardingRepo.UpdateTrainingTemplate(ctx, id, &template); err != nil {
+		return nil, err
+	}
+
+	return &dto.TrainingProgressResponse{
+		TrainingTemplateID: id,
+		MaterialName:       template.MaterialName,
+		Description:        template.Description,
+		FileName:           template.FileName,
+		FileFormat:         template.FileFormat,
+		FilePath:           template.FilePath,
+		IsRequired:         template.IsRequired,
+		CompletedStatus:    "Не пройден",
+	}, nil
+}
+
+func (s *onboardingService) DeleteTrainingTemplate(ctx context.Context, id uint) error {
+	if id == 0 {
+		return errs.ErrInvalidInput
+	}
+	return s.onboardingRepo.DeleteTrainingTemplate(ctx, id)
+}
+
+func (s *onboardingService) ListTrainingTemplates(ctx context.Context) ([]dto.TrainingTemplateResponse, error) {
+	templates, err := s.onboardingRepo.ListTrainingTemplates(ctx)
+	if err != nil {
+		return nil, err
+	}
+
+	result := make([]dto.TrainingTemplateResponse, 0, len(templates))
+	for _, t := range templates {
+		result = append(result, dto.TrainingTemplateResponse{
+			ID:           t.ID,
+			MaterialName: t.MaterialName,
+			Description:  t.Description,
+			FileName:     t.FileName,
+			FileFormat:   t.FileFormat,
+			FilePath:     t.FilePath,
+			IsRequired:   t.IsRequired,
+			OrderNumber:  t.OrderNumber,
+		})
+	}
+	return result, nil
+}

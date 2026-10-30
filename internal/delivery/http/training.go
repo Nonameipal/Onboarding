@@ -100,3 +100,76 @@ func (h *Handler) AddTrainingMaterial(c *gin.Context) {
 	}
 	c.JSON(http.StatusCreated, res)
 }
+
+// @Summary Редактировать тренинг (шаблон)
+// @Description Обновляет существующий шаблон тренинга по ID
+// @Tags Trainings
+// @Accept json
+// @Produce json
+// @Param id path int true "ID шаблона тренинга"
+// @Param body body dto.UpdateTrainingMaterialRequest true "Данные для обновления"
+// @Success 200 {object} dto.TrainingProgressResponse
+// @Failure 400 {object} map[string]string
+// @Failure 404 {object} map[string]string
+// @Failure 500 {object} map[string]string
+// @Router /api/v1/trainings/{id} [put]
+func (h *Handler) UpdateTrainingTemplate(c *gin.Context) {
+	id, err := parseIDParam(c, "id")
+	if err != nil {
+		RespondWithError(c, errs.ErrInvalidInput)
+		return
+	}
+
+	var req dto.UpdateTrainingMaterialRequest
+	if err := c.ShouldBindJSON(&req); err != nil {
+		RespondWithError(c, errs.ErrInvalidInput)
+		return
+	}
+
+	res, err := h.onboardingService.UpdateTrainingTemplate(c.Request.Context(), id, req)
+	if err != nil {
+		RespondWithError(c, err)
+		return
+	}
+	c.JSON(http.StatusOK, res)
+}
+
+// @Summary Удалить тренинг (мягкое удаление)
+// @Description Помечает шаблон тренинга как удалённый (deleted_at)
+// @Tags Trainings
+// @Produce json
+// @Param id path int true "ID шаблона тренинга"
+// @Success 204 "Тренинг удалён"
+// @Failure 400 {object} map[string]string
+// @Failure 404 {object} map[string]string
+// @Failure 500 {object} map[string]string
+// @Router /api/v1/trainings/{id} [delete]
+func (h *Handler) DeleteTrainingTemplate(c *gin.Context) {
+	id, err := parseIDParam(c, "id")
+	if err != nil {
+		RespondWithError(c, errs.ErrInvalidInput)
+		return
+	}
+
+	if err := h.onboardingService.DeleteTrainingTemplate(c.Request.Context(), id); err != nil {
+		RespondWithError(c, err)
+		return
+	}
+	c.Status(http.StatusNoContent)
+}
+
+// @Summary Получить список всех шаблонов тренингов
+// @Description Возвращает все активные (не удалённые) шаблоны тренингов для HR/админки
+// @Tags Trainings
+// @Produce json
+// @Success 200 {array} dto.TrainingTemplateResponse
+// @Failure 500 {object} map[string]string
+// @Router /api/v1/trainings [get]
+func (h *Handler) ListTrainingTemplates(c *gin.Context) {
+	res, err := h.onboardingService.ListTrainingTemplates(c.Request.Context())
+	if err != nil {
+		RespondWithError(c, err)
+		return
+	}
+	c.JSON(http.StatusOK, res)
+}

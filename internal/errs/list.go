@@ -23,4 +23,6 @@ var (
 	ErrOnboardingUpdate      = errors.New("error in update onboarings")
 	ErrAsssesstmentNotFoud   = errors.New("error in Assesstment, not found")
 	ErrFinalTestNotAvailable = errors.New("итоговый тест доступен только после успешного прохождения онбординга руководителем")
+	ErrQuestionNotFound      = errors.New("question not found")
+	ErrFinalTestResetNotAllowed = errors.New("сброс теста доступен только если новичок не набрал 80%")
 )

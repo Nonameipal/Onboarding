@@ -18,13 +18,15 @@ func RespondWithError(c *gin.Context, err error) {
 		errors.Is(err, errs.ErrWelcomeContentNotFound),
 		errors.Is(err, errs.ErrTrainingTemplateNotFound),
 		errors.Is(err, errs.ErrTaskNotFound),
-		errors.Is(err, errs.ErrAssessmentNotFound):
+		errors.Is(err, errs.ErrAssessmentNotFound),
+		errors.Is(err, errs.ErrQuestionNotFound):
 		c.JSON(http.StatusNotFound, gin.H{"error": err.Error()})
 	case errors.Is(err, errs.ErrInvalidInput),
 		errors.Is(err, errs.ErrInvalidDecision),
 		errors.Is(err, errs.ErrDeadlineTooFar),
 		errors.Is(err, errs.ErrNewDateRequired),
-		errors.Is(err, errs.ErrFinalTestNotAvailable):
+		errors.Is(err, errs.ErrFinalTestNotAvailable),
+		errors.Is(err, errs.ErrFinalTestResetNotAllowed):
 		c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
 	case errors.Is(err, errs.ErrOnboardingAlreadyStarted),
 		errors.Is(err, errs.ErrMentorAlreadyExists):

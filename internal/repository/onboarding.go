@@ -171,3 +171,34 @@ func (r *onboardingRepository) GetDetails(ctx context.Context, id uint) (*domain
 
 	return onboarding, tasks, welcomeProgress, trainingProgress, assessments, nil
 }
+
+func (r *onboardingRepository) CreateQuestion(ctx context.Context, question *domain.Question) error {
+	return r.db.WithContext(ctx).Create(question).Error
+}
+
+func (r *onboardingRepository) UpdateQuestion(ctx context.Context, question *domain.Question) error {
+	// Delete old options
+	if err := r.db.WithContext(ctx).Where("question_id = ?", question.ID).Delete(&domain.Option{}).Error; err != nil {
+		return err
+	}
+	// Update question text
+	if err := r.db.WithContext(ctx).Model(&domain.Question{}).Where("id = ?", question.ID).Update("text", question.Text).Error; err != nil {
+		return err
+	}
+	// Create new options
+	for i := range question.Options {
+		question.Options[i].QuestionID = question.ID
+		if err := r.db.WithContext(ctx).Create(&question.Options[i]).Error; err != nil {
+			return err
+		}
+	}
+	return nil
+}
+
+func (r *onboardingRepository) DeleteQuestion(ctx context.Context, id uint) error {
+	// Delete options first
+	if err := r.db.WithContext(ctx).Where("question_id = ?", id).Delete(&domain.Option{}).Error; err != nil {
+		return err
+	}
+	return r.db.WithContext(ctx).Where("id = ?", id).Delete(&domain.Question{}).Error
+}

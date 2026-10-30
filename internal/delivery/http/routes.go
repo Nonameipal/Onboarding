@@ -59,12 +59,26 @@ func (h *Handler) InitRoutes() *gin.Engine {
 		// Welcome section & interactive topics
 		api.GET("/onboardings/:id/welcome", h.GetWelcomeSection)
 		api.PATCH("/onboardings/:id/welcome/:content_id/toggle", h.ToggleWelcomeProgress)
+		api.GET("/welcome/materials", h.ListWelcomeContents)
 		api.POST("/welcome/materials", h.CreateWelcomeContent)
+		api.PUT("/welcome/materials/:id", h.UpdateWelcomeContent)
+		api.DELETE("/welcome/materials/:id", h.DeleteWelcomeContent)
 
 		// Training section & interactive materials
 		api.GET("/onboardings/:id/trainings", h.GetTrainingSection)
 		api.PATCH("/onboardings/:id/trainings/:template_id/toggle", h.ToggleTrainingProgress)
 		api.POST("/onboardings/:id/trainings", h.AddTrainingMaterial)
+		api.GET("/trainings", h.ListTrainingTemplates)
+		api.PUT("/trainings/:id", h.UpdateTrainingTemplate)
+		api.DELETE("/trainings/:id", h.DeleteTrainingTemplate)
+
+		// Final test reset
+		api.POST("/onboardings/:id/final-test/reset", h.ResetFinalTest)
+
+		// CRUD for final test questions
+		api.POST("/final-test/questions", h.CreateQuestion)
+		api.PUT("/final-test/questions/:id", h.UpdateQuestion)
+		api.DELETE("/final-test/questions/:id", h.DeleteQuestion)
 	}
 
 	return router

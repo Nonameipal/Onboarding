@@ -32,6 +32,9 @@ type OnboardingService interface {
 	GetTrainingSection(ctx context.Context, onboardingID uint) (*dto.TrainingSectionResponse, error)
 	ToggleTrainingProgress(ctx context.Context, onboardingID uint, trainingTemplateID uint) (*dto.ToggleTrainingResponse, error)
 	AddTrainingMaterial(ctx context.Context, onboardingID uint, req dto.CreateTrainingMaterialRequest) (*dto.TrainingProgressResponse, error)
+	UpdateTrainingTemplate(ctx context.Context, id uint, req dto.UpdateTrainingMaterialRequest) (*dto.TrainingProgressResponse, error)
+	DeleteTrainingTemplate(ctx context.Context, id uint) error
+	ListTrainingTemplates(ctx context.Context) ([]dto.TrainingTemplateResponse, error)
 
 	CreateTask(ctx context.Context, onboardingID uint, req dto.CreateTaskRequest) (*dto.TaskResponse, error)
 	UpdateTask(ctx context.Context, taskID uint, req dto.UpdateTaskRequest) (*dto.TaskResponse, error)
@@ -43,4 +46,12 @@ type OnboardingService interface {
 	GetManagerAssessment(ctx context.Context, onboardingID uint) (*dto.ManagerAssessmentResponse, error)
 	GetFinalTest(ctx context.Context, onboardingID uint) ([]dto.FinalTestQuestion, error)
 	SubmitFinalTest(ctx context.Context, onboardingID uint, req dto.SubmitTestRequest) (*dto.TestResultResponse, error)
+	ResetFinalTest(ctx context.Context, onboardingID uint) (*dto.ResetTestResponse, error)
+	UpdateWelcomeContent(ctx context.Context, id uint, req dto.UpdateWelcomeContentRequest) (*dto.WelcomeProgressResponse, error)
+	DeleteWelcomeContent(ctx context.Context, id uint) error
+	ListWelcomeContents(ctx context.Context) ([]dto.WelcomeContentResponse, error)
+
+	CreateQuestion(ctx context.Context, req dto.CreateQuestionRequest) (*dto.QuestionResponse, error)
+	UpdateQuestion(ctx context.Context, id uint, req dto.UpdateQuestionRequest) (*dto.QuestionResponse, error)
+	DeleteQuestion(ctx context.Context, id uint) error
 }

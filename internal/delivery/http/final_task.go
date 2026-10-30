@@ -66,3 +66,110 @@ func (h *Handler) SubmitFinalTest(c *gin.Context) {
 	}
 	c.JSON(http.StatusOK, res)
 }
+
+// @Summary Сбросить финальный тест на пересдачу
+// @Description Сбрасывает флаги теста и возвращает статус на пересдачу, если новичок не набрал 80%
+// @Tags Onboarding
+// @Produce json
+// @Param id path int true "ID онбординга"
+// @Success 200 {object} dto.ResetTestResponse
+// @Failure 400 {object} map[string]string
+// @Failure 404 {object} map[string]string
+// @Failure 500 {object} map[string]string
+// @Router /api/v1/onboardings/{id}/final-test/reset [post]
+func (h *Handler) ResetFinalTest(c *gin.Context) {
+	onboardingID, err := parseIDParam(c, "id")
+	if err != nil {
+		RespondWithError(c, errs.ErrInvalidInput)
+		return
+	}
+
+	res, err := h.onboardingService.ResetFinalTest(c.Request.Context(), onboardingID)
+	if err != nil {
+		RespondWithError(c, err)
+		return
+	}
+	c.JSON(http.StatusOK, res)
+}
+
+// @Summary Создать вопрос для финального теста
+// @Description Добавляет новый вопрос с вариантами ответов
+// @Tags FinalTest
+// @Accept json
+// @Produce json
+// @Param body body dto.CreateQuestionRequest true "Данные вопроса"
+// @Success 201 {object} dto.QuestionResponse
+// @Failure 400 {object} map[string]string
+// @Failure 500 {object} map[string]string
+// @Router /api/v1/final-test/questions [post]
+func (h *Handler) CreateQuestion(c *gin.Context) {
+	var req dto.CreateQuestionRequest
+	if err := c.ShouldBindJSON(&req); err != nil {
+		RespondWithError(c, errs.ErrInvalidInput)
+		return
+	}
+
+	res, err := h.onboardingService.CreateQuestion(c.Request.Context(), req)
+	if err != nil {
+		RespondWithError(c, err)
+		return
+	}
+	c.JSON(http.StatusCreated, res)
+}
+
+// @Summary Обновить вопрос финального теста
+// @Description Редактирует текст вопроса и варианты ответов
+// @Tags FinalTest
+// @Accept json
+// @Produce json
+// @Param id path int true "ID вопроса"
+// @Param body body dto.UpdateQuestionRequest true "Данные для обновления"
+// @Success 200 {object} dto.QuestionResponse
+// @Failure 400 {object} map[string]string
+// @Failure 404 {object} map[string]string
+// @Failure 500 {object} map[string]string
+// @Router /api/v1/final-test/questions/{id} [put]
+func (h *Handler) UpdateQuestion(c *gin.Context) {
+	id, err := parseIDParam(c, "id")
+	if err != nil {
+		RespondWithError(c, errs.ErrInvalidInput)
+		return
+	}
+
+	var req dto.UpdateQuestionRequest
+	if err := c.ShouldBindJSON(&req); err != nil {
+		RespondWithError(c, errs.ErrInvalidInput)
+		return
+	}
+
+	res, err := h.onboardingService.UpdateQuestion(c.Request.Context(), id, req)
+	if err != nil {
+		RespondWithError(c, err)
+		return
+	}
+	c.JSON(http.StatusOK, res)
+}
+
+// @Summary Удалить вопрос финального теста
+// @Description Полностью удаляет вопрос и его варианты ответов
+// @Tags FinalTest
+// @Produce json
+// @Param id path int true "ID вопроса"
+// @Success 204 "Вопрос удалён"
+// @Failure 400 {object} map[string]string
+// @Failure 404 {object} map[string]string
+// @Failure 500 {object} map[string]string
+// @Router /api/v1/final-test/questions/{id} [delete]
+func (h *Handler) DeleteQuestion(c *gin.Context) {
+	id, err := parseIDParam(c, "id")
+	if err != nil {
+		RespondWithError(c, errs.ErrInvalidInput)
+		return
+	}
+
+	if err := h.onboardingService.DeleteQuestion(c.Request.Context(), id); err != nil {
+		RespondWithError(c, err)
+		return
+	}
+	c.Status(http.StatusNoContent)
+}

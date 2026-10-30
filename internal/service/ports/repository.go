@@ -45,6 +45,18 @@ type OnboardingRepository interface {
 	CreateTrainingTemplate(ctx context.Context, template *domain.TrainingTemplate) error
 
 	GetFinalTestQuestions(ctx context.Context) ([]domain.Question, error)
+
+	UpdateWelcomeContent(ctx context.Context, id uint, content *domain.WelcomeContent) error
+	DeleteWelcomeContent(ctx context.Context, id uint) error
+	ListWelcomeContents(ctx context.Context) ([]domain.WelcomeContent, error)
+
+	UpdateTrainingTemplate(ctx context.Context, id uint, template *domain.TrainingTemplate) error
+	DeleteTrainingTemplate(ctx context.Context, id uint) error
+	ListTrainingTemplates(ctx context.Context) ([]domain.TrainingTemplate, error)
+
+	CreateQuestion(ctx context.Context, question *domain.Question) error
+	UpdateQuestion(ctx context.Context, question *domain.Question) error
+	DeleteQuestion(ctx context.Context, id uint) error
 }
 
 type TaskRepository interface {

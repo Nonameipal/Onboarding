@@ -3,9 +3,11 @@ package service
 import (
 	"context"
 	"math"
+	"strings"
 	"time"
 
 	"Onboarding/internal/delivery/dto"
+	"Onboarding/internal/domain"
 	"Onboarding/internal/errs"
 )
 
@@ -90,4 +92,154 @@ func (s *onboardingService) SubmitFinalTest(ctx context.Context, onboardingID ui
 		TotalQuestions: total,
 		ScorePercent:   score,
 	}, nil
+}
+
+func (s *onboardingService) ResetFinalTest(ctx context.Context, onboardingID uint) (*dto.ResetTestResponse, error) {
+	onboarding, err := s.onboardingRepo.GetByID(ctx, onboardingID)
+	if err != nil {
+		return nil, err
+	}
+
+	// Разрешаем сброс только если тест не сдан (не набрал 80%)
+	if onboarding.FinalTestPassed {
+		return nil, errs.ErrFinalTestResetNotAllowed
+	}
+
+	// Если тест ещё не сдавался — тоже нет смысла сбрасывать
+	if onboarding.FinalTestDate == nil {
+		return nil, errs.ErrFinalTestResetNotAllowed
+	}
+
+	onboarding.FinalTestPassed = false
+	onboarding.FinalTestDate = nil
+	onboarding.Status = dto.DecisionPassed
+	now := time.Now()
+	onboarding.UpdatedAt = now
+
+	if err := s.onboardingRepo.Update(ctx, onboarding); err != nil {
+		return nil, err
+	}
+
+	return &dto.ResetTestResponse{
+		Status:  "reset",
+		Message: "Тест сброшен, новичок может пересдать",
+	}, nil
+}
+
+func (s *onboardingService) CreateQuestion(ctx context.Context, req dto.CreateQuestionRequest) (*dto.QuestionResponse, error) {
+	text := strings.TrimSpace(req.Text)
+	if text == "" || len(req.Options) == 0 {
+		return nil, errs.ErrInvalidInput
+	}
+
+	question := domain.Question{
+		Text:    text,
+		Options: make([]domain.Option, 0, len(req.Options)),
+	}
+	for _, o := range req.Options {
+		question.Options = append(question.Options, domain.Option{
+			Text:      strings.TrimSpace(o.Text),
+			IsCorrect: o.IsCorrect,
+		})
+	}
+
+	if err := s.onboardingRepo.CreateQuestion(ctx, &question); err != nil {
+		return nil, err
+	}
+
+	resp := &dto.QuestionResponse{
+		ID:      question.ID,
+		Text:    question.Text,
+		Options: make([]dto.QuestionOptionResp, 0, len(question.Options)),
+	}
+	for _, o := range question.Options {
+		resp.Options = append(resp.Options, dto.QuestionOptionResp{
+			ID:        o.ID,
+			Text:      o.Text,
+			IsCorrect: o.IsCorrect,
+		})
+	}
+	return resp, nil
+}
+
+func (s *onboardingService) UpdateQuestion(ctx context.Context, id uint, req dto.UpdateQuestionRequest) (*dto.QuestionResponse, error) {
+	if id == 0 {
+		return nil, errs.ErrInvalidInput
+	}
+
+	text := strings.TrimSpace(req.Text)
+	if text == "" {
+		return nil, errs.ErrInvalidInput
+	}
+
+	// Check question exists
+	questions, err := s.onboardingRepo.GetFinalTestQuestions(ctx)
+	if err != nil {
+		return nil, err
+	}
+	found := false
+	for _, q := range questions {
+		if q.ID == id {
+			found = true
+			break
+		}
+	}
+	if !found {
+		return nil, errs.ErrQuestionNotFound
+	}
+
+	question := domain.Question{
+		ID:      id,
+		Text:    text,
+		Options: make([]domain.Option, 0, len(req.Options)),
+	}
+	for _, o := range req.Options {
+		question.Options = append(question.Options, domain.Option{
+			QuestionID: id,
+			Text:       strings.TrimSpace(o.Text),
+			IsCorrect:  o.IsCorrect,
+		})
+	}
+
+	if err := s.onboardingRepo.UpdateQuestion(ctx, &question); err != nil {
+		return nil, err
+	}
+
+	resp := &dto.QuestionResponse{
+		ID:      question.ID,
+		Text:    question.Text,
+		Options: make([]dto.QuestionOptionResp, 0, len(question.Options)),
+	}
+	for _, o := range question.Options {
+		resp.Options = append(resp.Options, dto.QuestionOptionResp{
+			ID:        o.ID,
+			Text:      o.Text,
+			IsCorrect: o.IsCorrect,
+		})
+	}
+	return resp, nil
+}
+
+func (s *onboardingService) DeleteQuestion(ctx context.Context, id uint) error {
+	if id == 0 {
+		return errs.ErrInvalidInput
+	}
+
+	// Check question exists
+	questions, err := s.onboardingRepo.GetFinalTestQuestions(ctx)
+	if err != nil {
+		return err
+	}
+	found := false
+	for _, q := range questions {
+		if q.ID == id {
+			found = true
+			break
+		}
+	}
+	if !found {
+		return errs.ErrQuestionNotFound
+	}
+
+	return s.onboardingRepo.DeleteQuestion(ctx, id)
 }

@@ -94,3 +94,25 @@ func (r *onboardingRepository) ToggleWelcomeProgress(ctx context.Context, employ
 func (r *onboardingRepository) CreateWelcomeContent(ctx context.Context, content *domain.WelcomeContent) error {
 	return r.db.WithContext(ctx).Create(content).Error
 }
+
+func (r *onboardingRepository) UpdateWelcomeContent(ctx context.Context, id uint, content *domain.WelcomeContent) error {
+    return r.db.WithContext(ctx).Model(&domain.WelcomeContent{}).
+        Where("id = ? AND deleted_at IS NULL", id).
+        Updates(content).Error
+}
+
+func (r *onboardingRepository) DeleteWelcomeContent(ctx context.Context, id uint) error {
+    now := time.Now()
+    return r.db.WithContext(ctx).Model(&domain.WelcomeContent{}).
+        Where("id = ? AND deleted_at IS NULL", id).
+        Update("deleted_at", now).Error
+}
+
+func (r *onboardingRepository) ListWelcomeContents(ctx context.Context) ([]domain.WelcomeContent, error) {
+	var contents []domain.WelcomeContent
+	err := r.db.WithContext(ctx).
+		Where("deleted_at IS NULL").
+		Order("id ASC").
+		Find(&contents).Error
+	return contents, err
+}
