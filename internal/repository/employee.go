@@ -72,3 +72,15 @@ func (r *employeeRepository) Delete(ctx context.Context, id uint) error {
 	}
 	return nil
 }
+
+func (r *employeeRepository) Restore(ctx context.Context, id uint) error {
+	return r.db.WithContext(ctx).Model(&domain.Employee{}).Where("id = ?", id).
+		Updates(map[string]interface{}{"deleted_at": nil, "is_active": true}).Error
+}
+
+func (r *employeeRepository) HasActiveByMentorID(ctx context.Context, mentorID uint) (bool, error) {
+	var count int64
+	err := r.db.WithContext(ctx).Model(&domain.Employee{}).
+		Where("mentor_id = ? AND deleted_at IS NULL AND is_active = true", mentorID).Count(&count).Error
+	return count > 0, err
+}

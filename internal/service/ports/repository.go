@@ -18,6 +18,7 @@ type MentorRepository interface {
 	Create(ctx context.Context, mentor *domain.Mentor) error
 	Update(ctx context.Context, mentor *domain.Mentor) error
 	Delete(ctx context.Context, id uint) error
+	Restore(ctx context.Context, id uint) error
 }
 
 type EmployeeRepository interface {
@@ -26,13 +27,15 @@ type EmployeeRepository interface {
 	List(ctx context.Context) ([]domain.Employee, error)
 	Update(ctx context.Context, employee *domain.Employee) error
 	Delete(ctx context.Context, id uint) error
+	Restore(ctx context.Context, id uint) error
+	HasActiveByMentorID(ctx context.Context, mentorID uint) (bool, error)
 }
 
 type OnboardingRepository interface {
 	Create(ctx context.Context, onboarding *domain.Onboarding) error
 	GetByID(ctx context.Context, id uint) (*domain.Onboarding, error)
 	GetByEmployeeID(ctx context.Context, employeeID uint) (*domain.Onboarding, error)
-	ListCards(ctx context.Context) ([]domain.Onboarding, error)
+	ListCards(ctx context.Context, status string, mentorID *uint, search string) ([]domain.Onboarding, error)
 	GetDetails(ctx context.Context, id uint) (*domain.Onboarding, []domain.Task, []domain.WelcomeProgress, []domain.TrainingProgress, []domain.MentorAssessment, error)
 	Update(ctx context.Context, onboarding *domain.Onboarding) error
 
@@ -45,6 +48,7 @@ type OnboardingRepository interface {
 	CreateTrainingTemplate(ctx context.Context, template *domain.TrainingTemplate) error
 
 	GetFinalTestQuestions(ctx context.Context) ([]domain.Question, error)
+	Delete(ctx context.Context, id uint) error
 }
 
 type TaskRepository interface {

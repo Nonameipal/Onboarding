@@ -158,3 +158,23 @@ func parseIDParam(c *gin.Context, name string) (uint, error) {
 	}
 	return uint(id), nil
 }
+
+// @Summary Получить задачу по ID
+// @Tags Tasks
+// @Produce json
+// @Param id path int true "ID задачи"
+// @Success 200 {object} dto.TaskResponse
+// @Router /api/v1/tasks/{id} [get]
+func (h *Handler) GetTaskByID(c *gin.Context) {
+	taskID, err := parseIDParam(c, "id")
+	if err != nil {
+		RespondWithError(c, errs.ErrInvalidInput)
+		return
+	}
+	res, err := h.onboardingService.GetTaskByID(c.Request.Context(), taskID)
+	if err != nil {
+		RespondWithError(c, err)
+		return
+	}
+	c.JSON(http.StatusOK, res)
+}

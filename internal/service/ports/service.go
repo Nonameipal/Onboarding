@@ -22,8 +22,10 @@ type OnboardingService interface {
 	DeleteMentor(ctx context.Context, id uint) error
 
 	StartOnboarding(ctx context.Context, req dto.StartOnboardingRequest) (*dto.OnboardingResponse, error)
-	GetOnboardingCards(ctx context.Context) ([]dto.OnboardingCardResponse, error)
+	GetOnboardingCards(ctx context.Context, status string, mentorID *uint, search string) ([]dto.OnboardingCardResponse, error)
 	GetOnboardingDetails(ctx context.Context, id uint) (*dto.OnboardingDetailsResponse, error)
+	UpdateOnboarding(ctx context.Context, id uint, req dto.UpdateOnboardingRequest) (*dto.OnboardingDetailsResponse, error)
+	DeleteOnboarding(ctx context.Context, id uint) error
 
 	GetWelcomeSection(ctx context.Context, onboardingID uint) (*dto.WelcomeSectionResponse, error)
 	ToggleWelcomeProgress(ctx context.Context, onboardingID uint, welcomeContentID uint) (*dto.ToggleWelcomeResponse, error)
@@ -43,4 +45,7 @@ type OnboardingService interface {
 	GetManagerAssessment(ctx context.Context, onboardingID uint) (*dto.ManagerAssessmentResponse, error)
 	GetFinalTest(ctx context.Context, onboardingID uint) ([]dto.FinalTestQuestion, error)
 	SubmitFinalTest(ctx context.Context, onboardingID uint, req dto.SubmitTestRequest) (*dto.TestResultResponse, error)
+	GetTaskByID(ctx context.Context, taskID uint) (*dto.TaskResponse, error)
+	RestoreEmployee(ctx context.Context, id uint) error
+	RestoreMentor(ctx context.Context, id uint) error
 }

@@ -3,6 +3,7 @@ package repository
 import (
 	"context"
 	"errors"
+	"time"
 
 	"Onboarding/internal/domain"
 	"Onboarding/internal/errs"
@@ -40,11 +41,13 @@ func (r *taskRepository) Update(ctx context.Context, task *domain.Task) error {
 }
 
 func (r *taskRepository) Delete(ctx context.Context, id uint) error {
-	result := r.db.WithContext(ctx).Delete(&domain.Task{}, id)
-	if result.Error != nil {
-		return result.Error
+	now := time.Now()
+	res := r.db.WithContext(ctx).Model(&domain.Task{}).
+		Where("id=? AND deleted_at IS NULL", id).Update("deleted_at", &now)
+	if res.Error != nil {
+		return res.Error
 	}
-	if result.RowsAffected == 0 {
+	if res.RowsAffected == 0 {
 		return errs.ErrTaskNotFound
 	}
 	return nil
@@ -52,21 +55,23 @@ func (r *taskRepository) Delete(ctx context.Context, id uint) error {
 
 func (r *taskRepository) ListByOnboardingID(ctx context.Context, onboardingID uint) ([]domain.Task, error) {
 	var tasks []domain.Task
-	err := r.db.WithContext(ctx).Preload("Curator").Where("onboarding_id = ?", onboardingID).Order("creation_date DESC").Find(&tasks).Error
+	err:=r.db.WithContext(ctx).Preload("Curator").
+	Where("onboarding_id = ? AND deleted_at IS NULL", onboardingID).
+	Order("creation_date DECS").Find(&tasks).Error
 	return tasks, err
 }
 
 func (r *taskRepository) CountByOnboardingID(ctx context.Context, onboardingID uint) (total int64, completed int64, err error) {
 	if err = r.db.WithContext(ctx).
 		Model(&domain.Task{}).
-		Where("onboarding_id = ?", onboardingID).
+		Where("onboarding_id = ? AND deleted_at IS NULL", onboardingID).
 		Count(&total).Error; err != nil {
 		return 0, 0, err
 	}
 
 	if err = r.db.WithContext(ctx).
 		Model(&domain.Task{}).
-		Where("onboarding_id = ? AND (completion_date IS NOT NULL OR status IN (?, ?))",
+		Where("onboarding_id = ? AND (completion_date IS NOT NULL OR status IN (?, ?))AND deleted_at IS NULL",
 			onboardingID, "Выполнена", "Завершена").
 		Count(&completed).Error; err != nil {
 		return 0, 0, err

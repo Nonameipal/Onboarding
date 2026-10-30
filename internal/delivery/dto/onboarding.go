@@ -64,4 +64,9 @@ type MentorAssessmentItemResponse struct {
 	Comment        string     `json:"comment"`
 	Decision       string     `json:"decision"`
 	AssessmentDate *time.Time `json:"assessment_date,omitempty"`
+} 
+
+type UpdateOnboardingRequest struct { 
+	MentorID   *uint  `json:"mentor_id, omitempty"`
+	PlannedEndDate  *time.Time  `json:"planned_end_date, omitempty"`
 }

@@ -3,6 +3,7 @@ package repository
 import (
 	"context"
 	"errors"
+	"time"
 
 	"Onboarding/internal/domain"
 	"Onboarding/internal/errs"
@@ -134,18 +135,24 @@ func (r *onboardingRepository) Update(ctx context.Context, onboarding *domain.On
 	}).Error
 }
 
-func (r *onboardingRepository) ListCards(ctx context.Context) ([]domain.Onboarding, error) {
-	var onboardings []domain.Onboarding
-	err := r.db.WithContext(ctx).
-		Preload("Employee").
-		Preload("Mentor").
-		Where("deleted_at IS NULL").
-		Order("started_at DESC").
-		Find(&onboardings).Error
-	if err != nil {
-		return nil, err
+func (r *onboardingRepository) ListCards(ctx context.Context, status string, mentorID *uint, search string) ([]domain.Onboarding, error) {
+	query := r.db.WithContext(ctx).Preload("Employee").Preload("Mentor").
+		Joins("LEFT JOIN employees ON employees.id = onboardings.employee_id").
+		Where("onboardings.deleted_at IS NULL")
+
+	if status != "" {
+		query = query.Where("onboardings.status = ?", status)
 	}
-	return onboardings, nil
+	if mentorID != nil && *mentorID != 0 {
+		query = query.Where("onboardings.mentor_id = ?", mentorID)
+	}
+	if search != "" {
+		query = query.Where("employees.full_name ILIKE ?", "%"+search+"%")
+	}
+
+	var onboardings []domain.Onboarding
+	err := query.Order("onboardings.started_at DESC").Find(&onboardings).Error
+	return onboardings, err
 }
 
 func (r *onboardingRepository) GetDetails(ctx context.Context, id uint) (*domain.Onboarding, []domain.Task, []domain.WelcomeProgress, []domain.TrainingProgress, []domain.MentorAssessment, error) {
@@ -170,4 +177,17 @@ func (r *onboardingRepository) GetDetails(ctx context.Context, id uint) (*domain
 		Find(&assessments).Error
 
 	return onboarding, tasks, welcomeProgress, trainingProgress, assessments, nil
-}
+} 
+
+func (r*onboardingRepository) Delete (ctx context.Context, id uint) error { 
+	now:=time.Now()
+	res:=r.db.WithContext(ctx).Model(&domain.Onboarding{}).
+	Where("id=? AND deleted_at IS NULL", id).Update("deleted_at", &now)
+    if res.Error!=nil { 
+		return res.Error
+	}
+	if res.RowsAffected==0 { 
+		return errs.ErrOnboardingNotFound
+	}
+	return nil
+} 

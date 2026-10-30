@@ -22,5 +22,6 @@ var (
 	ErrOnboardingHasNoMentor = errors.New("onboarding has no mentor assigned")
 	ErrOnboardingUpdate      = errors.New("error in update onboarings")
 	ErrAsssesstmentNotFoud   = errors.New("error in Assesstment, not found")
-	ErrFinalTestNotAvailable = errors.New("итоговый тест доступен только после успешного прохождения онбординга руководителем")
+	ErrFinalTestNotAvailable = errors.New("итоговый тест доступен только после успешного прохождения онбординга руководителем") 
+	ErrMentorHasActiveEmployees=errors.New("cant delete Mentor: He had students")
 )
