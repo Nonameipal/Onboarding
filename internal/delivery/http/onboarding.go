@@ -2,6 +2,7 @@ package http
 
 import (
 	"net/http"
+	"strconv"
 
 	"Onboarding/internal/delivery/dto"
 	"Onboarding/internal/errs"
@@ -53,7 +54,17 @@ func (h *Handler) StartOnboarding(c *gin.Context) {
 // @Failure 500 {object} map[string]string "Внутренняя ошибка сервера"
 // @Router /api/v1/onboardings/cards [get]
 func (h *Handler) GetOnboardingCards(c *gin.Context) {
-	cards, err := h.onboardingService.GetOnboardingCards(c.Request.Context())
+	status := c.Query("status")
+	search := c.Query("search")
+	var mentorIDPtr *uint
+	if mID := c.Query("mentor_id"); mID != "" {
+		if parsedID, err := strconv.ParseUint(mID, 10, 64); err == nil {
+			val := uint(parsedID)
+			mentorIDPtr = &val
+		}
+	}
+
+	cards, err := h.onboardingService.GetOnboardingCards(c.Request.Context(), status, mentorIDPtr, search)
 	if err != nil {
 		RespondWithError(c, err)
 		return
@@ -84,4 +95,41 @@ func (h *Handler) GetOnboardingDetails(c *gin.Context) {
 		return
 	}
 	c.JSON(http.StatusOK, details)
+}
+
+// @Summary Редактировать онбординг 
+// @Tags Onboarding
+// @Accept json
+// @Produce json
+// @Param id path int true "ID онбординга"
+// @Param body body dto.UpdateOnboardingRequest true "Новые данные"
+// @Success 200 {object} dto.OnboardingDetailsResponse
+// @Router /api/v1/onboardings/{id} [patch]
+func (h *Handler) UpdateOnboarding(c *gin.Context) {
+	id, err := parseIDParam(c, "id")
+	if err != nil { RespondWithError(c, errs.ErrInvalidInput); return }
+
+	var req dto.UpdateOnboardingRequest
+	if err := c.ShouldBindJSON(&req); err != nil { RespondWithError(c, errs.ErrInvalidInput); return }
+
+	res, err := h.onboardingService.UpdateOnboarding(c.Request.Context(), id, req)
+	if err != nil { RespondWithError(c, err); return }
+	c.JSON(http.StatusOK, res)
+}
+
+// @Summary Отменить/Архивировать онбординг
+// @Tags Onboarding
+// @Produce json
+// @Param id path int true "ID онбординга"
+// @Success 204 "Онбординг отменен (мягкое удаление)"
+// @Router /api/v1/onboardings/{id} [delete]
+func (h *Handler) DeleteOnboarding(c *gin.Context) {
+	id, err := parseIDParam(c, "id")
+	if err != nil { RespondWithError(c, errs.ErrInvalidInput); return }
+
+	if err := h.onboardingService.DeleteOnboarding(c.Request.Context(), id); err != nil {
+		RespondWithError(c, err)
+		return
+	}
+	c.Status(http.StatusNoContent)
 }

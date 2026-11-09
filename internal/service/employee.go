@@ -139,3 +139,10 @@ func toEmployeeResponse(emp *domain.Employee) dto.EmployeeResponse {
 	}
 	return resp
 }
+
+func (s*onboardingService) RestoreEmployee( ctx context.Context, id uint) error { 
+	if id==0 { 
+		return errs.ErrInvalidInput
+	}
+	return s.employeeRepo.Restore(ctx, id)
+}

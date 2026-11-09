@@ -131,3 +131,16 @@ func (h *Handler) DeleteEmployee(c *gin.Context) {
 	}
 	c.Status(http.StatusNoContent)
 }
+
+
+// @Summary Восстановить новичка
+// @Tags Employees
+// @Router /api/v1/employees/{id}/restore [post]
+func (h *Handler) RestoreEmployee(c *gin.Context) {
+	id, err := parseIDParam(c, "id")
+	if err != nil { RespondWithError(c, errs.ErrInvalidInput); return }
+	if err := h.onboardingService.RestoreEmployee(c.Request.Context(), id); err != nil {
+		RespondWithError(c, err); return
+	}
+	c.Status(http.StatusOK)
+}

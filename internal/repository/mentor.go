@@ -81,3 +81,8 @@ func (r *mentorRepository) Delete(ctx context.Context, id uint) error {
 	}
 	return nil
 }
+
+func (r *mentorRepository) Restore(ctx context.Context, id uint) error {
+	return r.db.WithContext(ctx).Model(&domain.Mentor{}).Where("id=?", id).
+		Updates(map[string]interface{}{"deleted_at": nil}).Error
+}

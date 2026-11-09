@@ -93,7 +93,7 @@ func (s *onboardingService) UpdateTask(ctx context.Context, taskID uint, req dto
 				task.CompletionDate = &now
 			}
 		} else {
-			
+
 			task.CompletionDate = nil
 		}
 	}
@@ -178,4 +178,15 @@ func (s *onboardingService) toTaskResponse(ctx context.Context, t *domain.Task) 
 		}
 	}
 	return resp
+}
+
+func (s*onboardingService) GetTaskByID (ctx context.Context, taskID uint)(*dto.TaskResponse, error) { 
+	if taskID==0 { 
+		return nil, errs.ErrInvalidInput
+	}
+	task, err:=s.taskRepo.GetByID(ctx, taskID)
+	if err!=nil { 
+		return nil, err
+	}
+ return s.toTaskResponse(ctx, task), nil
 }

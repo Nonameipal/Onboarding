@@ -59,7 +59,6 @@ func (s *onboardingService) CreateMentor(ctx context.Context, req dto.CreateMent
 		return nil, errs.ErrInvalidInput
 	}
 
-	// 1. Проверяем наличие пользователя в общей таблице users
 	user, err := s.userRepo.GetByID(ctx, req.UserID)
 	if err != nil {
 		return nil, errs.ErrNotFound
@@ -71,7 +70,7 @@ func (s *onboardingService) CreateMentor(ctx context.Context, req dto.CreateMent
 	existing, err := s.mentorRepo.GetByExternalID(ctx, extID)
 	if err == nil && existing != nil {
 		if existing.DeletedAt != nil {
-			// Восстанавливаем ранее удаленного ментора
+
 			existing.DeletedAt = nil
 			if err := s.mentorRepo.Update(ctx, existing); err != nil {
 				return nil, err
@@ -79,11 +78,10 @@ func (s *onboardingService) CreateMentor(ctx context.Context, req dto.CreateMent
 			resp := toMentorResponse(existing)
 			return &resp, nil
 		}
-		// Уже активный ментор
+
 		return nil, errs.ErrMentorAlreadyExists
 	}
 
-	// 3. Создаем наставника, подтягивая данные из записи пользователя
 	mentor := domain.Mentor{
 		UserID:     &req.UserID,
 		ExternalID: extID,
@@ -132,6 +130,15 @@ func (s *onboardingService) DeleteMentor(ctx context.Context, id uint) error {
 	if id == 0 {
 		return errs.ErrInvalidInput
 	}
+
+	hasActive, err := s.employeeRepo.HasActiveByMentorID(ctx, id)
+	if err != nil {
+		return err
+	}
+	if hasActive {
+		return errs.ErrMentorHasActiveEmployees
+	}
+
 	return s.mentorRepo.Delete(ctx, id)
 }
 
@@ -152,4 +159,11 @@ func toMentorResponse(m *domain.Mentor) dto.MentorResponse {
 		Email:    m.Email,
 		Phone:    m.Phone,
 	}
+}
+
+func (s *onboardingService) RestoreMentor(ctx context.Context, id uint) error {
+	if id == 0 {
+		return errs.ErrInvalidInput
+	}
+	return s.mentorRepo.Restore(ctx, id)
 }

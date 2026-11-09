@@ -34,6 +34,7 @@ func (h *Handler) InitRoutes() *gin.Engine {
 		api.GET("/mentors/:id", h.GetMentorByID)
 		api.PUT("/mentors/:id", h.UpdateMentor)
 		api.DELETE("/mentors/:id", h.DeleteMentor)
+		api.POST("/mentors/:id/restore", h.RestoreMentor)
 
 		// Employees CRUD
 		api.GET("/employees", h.GetEmployees)
@@ -41,6 +42,7 @@ func (h *Handler) InitRoutes() *gin.Engine {
 		api.GET("/employees/:id", h.GetEmployeeByID)
 		api.PUT("/employees/:id", h.UpdateEmployee)
 		api.DELETE("/employees/:id", h.DeleteEmployee)
+		api.POST("/employees/:id/restore", h.RestoreEmployee)
 
 		api.POST("/onboardings/start", h.StartOnboarding)
 		api.GET("/onboardings/cards", h.GetOnboardingCards)
@@ -48,10 +50,13 @@ func (h *Handler) InitRoutes() *gin.Engine {
 		api.GET("/onboardings/:id/tasks", h.GetTasks)
 		api.GET("/onboardings/:id/tasks/progress", h.GetTaskProgress)
 		api.PUT("/tasks/:id", h.UpdateTask)
+		api.GET("/tasks/:id", h.GetTaskByID)
 		api.DELETE("/tasks/:id", h.DeleteTask)
 		api.POST("/onboardings/:id/manager-assessment", h.CreateManagerAssessment)
 		api.GET("/onboardings/:id/manager-assessment", h.GetManagerAssessment)
 		api.GET("/onboardings/:id", h.GetOnboardingDetails)
+		api.PATCH("/onboardings/:id", h.UpdateOnboarding)
+		api.DELETE("/onboardings/:id", h.DeleteOnboarding)
 
 		api.GET("/onboardings/:id/final-test", h.GetFinalTest)
 		api.POST("/onboardings/:id/final-test/submit", h.SubmitFinalTest)

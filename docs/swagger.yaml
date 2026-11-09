@@ -34,6 +34,27 @@ definitions:
     required:
     - user_id
     type: object
+  Onboarding_internal_delivery_dto.CreateOptionInput:
+    properties:
+      is_correct:
+        type: boolean
+      text:
+        type: string
+    required:
+    - text
+    type: object
+  Onboarding_internal_delivery_dto.CreateQuestionRequest:
+    properties:
+      options:
+        items:
+          $ref: '#/definitions/Onboarding_internal_delivery_dto.CreateOptionInput'
+        type: array
+      text:
+        type: string
+    required:
+    - options
+    - text
+    type: object
   Onboarding_internal_delivery_dto.CreateTaskRequest:
     properties:
       curator_id:
@@ -253,6 +274,33 @@ definitions:
       status:
         type: string
     type: object
+  Onboarding_internal_delivery_dto.QuestionOptionResp:
+    properties:
+      id:
+        type: integer
+      is_correct:
+        type: boolean
+      text:
+        type: string
+    type: object
+  Onboarding_internal_delivery_dto.QuestionResponse:
+    properties:
+      id:
+        type: integer
+      options:
+        items:
+          $ref: '#/definitions/Onboarding_internal_delivery_dto.QuestionOptionResp'
+        type: array
+      text:
+        type: string
+    type: object
+  Onboarding_internal_delivery_dto.ResetTestResponse:
+    properties:
+      message:
+        type: string
+      status:
+        type: string
+    type: object
   Onboarding_internal_delivery_dto.StartOnboardingRequest:
     properties:
       employee_id:
@@ -418,6 +466,25 @@ definitions:
       total_materials:
         type: integer
     type: object
+  Onboarding_internal_delivery_dto.TrainingTemplateResponse:
+    properties:
+      description:
+        type: string
+      file_format:
+        type: string
+      file_name:
+        type: string
+      file_path:
+        type: string
+      id:
+        type: integer
+      is_required:
+        type: boolean
+      material_name:
+        type: string
+      order_number:
+        type: integer
+    type: object
   Onboarding_internal_delivery_dto.UpdateEmployeeRequest:
     properties:
       full_name:
@@ -440,6 +507,22 @@ definitions:
       phone:
         type: string
     type: object
+  Onboarding_internal_delivery_dto.UpdateOnboardingRequest:
+    properties:
+      mentor_id:
+        type: integer
+      planned_end_date:
+        type: string
+    type: object
+  Onboarding_internal_delivery_dto.UpdateQuestionRequest:
+    properties:
+      options:
+        items:
+          $ref: '#/definitions/Onboarding_internal_delivery_dto.CreateOptionInput'
+        type: array
+      text:
+        type: string
+    type: object
   Onboarding_internal_delivery_dto.UpdateTaskRequest:
     properties:
       curator_id:
@@ -453,6 +536,34 @@ definitions:
       title:
         type: string
     type: object
+  Onboarding_internal_delivery_dto.UpdateTrainingMaterialRequest:
+    properties:
+      description:
+        type: string
+      file_format:
+        type: string
+      file_name:
+        type: string
+      file_path:
+        type: string
+      is_required:
+        type: boolean
+      material_name:
+        type: string
+    type: object
+  Onboarding_internal_delivery_dto.UpdateWelcomeContentRequest:
+    properties:
+      content:
+        type: string
+      file_format:
+        type: string
+      file_name:
+        type: string
+      file_path:
+        type: string
+      topic:
+        type: string
+    type: object
   Onboarding_internal_delivery_dto.UserResponse:
     properties:
       email:
@@ -464,6 +575,21 @@ definitions:
       login:
         type: string
       phone:
+        type: string
+    type: object
+  Onboarding_internal_delivery_dto.WelcomeContentResponse:
+    properties:
+      content:
+        type: string
+      file_format:
+        type: string
+      file_name:
+        type: string
+      file_path:
+        type: string
+      id:
+        type: integer
+      topic:
         type: string
     type: object
   Onboarding_internal_delivery_dto.WelcomeProgressResponse:
@@ -686,6 +812,125 @@ paths:
       summary: Редактировать данные новичка
       tags:
       - Employees
+  /api/v1/employees/{id}/restore:
+    post:
+      responses: {}
+      summary: Восстановить новичка
+      tags:
+      - Employees
+  /api/v1/final-test/questions:
+    post:
+      consumes:
+      - application/json
+      description: Добавляет новый вопрос с вариантами ответов
+      parameters:
+      - description: Данные вопроса
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/Onboarding_internal_delivery_dto.CreateQuestionRequest'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Created
+          schema:
+            $ref: '#/definitions/Onboarding_internal_delivery_dto.QuestionResponse'
+        "400":
+          description: Bad Request
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "500":
+          description: Internal Server Error
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      summary: Создать вопрос для финального теста
+      tags:
+      - FinalTest
+  /api/v1/final-test/questions/{id}:
+    delete:
+      description: Полностью удаляет вопрос и его варианты ответов
+      parameters:
+      - description: ID вопроса
+        in: path
+        name: id
+        required: true
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "204":
+          description: Вопрос удалён
+        "400":
+          description: Bad Request
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "404":
+          description: Not Found
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "500":
+          description: Internal Server Error
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      summary: Удалить вопрос финального теста
+      tags:
+      - FinalTest
+    put:
+      consumes:
+      - application/json
+      description: Редактирует текст вопроса и варианты ответов
+      parameters:
+      - description: ID вопроса
+        in: path
+        name: id
+        required: true
+        type: integer
+      - description: Данные для обновления
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/Onboarding_internal_delivery_dto.UpdateQuestionRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/Onboarding_internal_delivery_dto.QuestionResponse'
+        "400":
+          description: Bad Request
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "404":
+          description: Not Found
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "500":
+          description: Internal Server Error
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      summary: Обновить вопрос финального теста
+      tags:
+      - FinalTest
   /api/v1/mentors:
     get:
       description: Возвращает список всех наставников
@@ -868,7 +1113,28 @@ paths:
       summary: Редактировать данные наставника
       tags:
       - Mentors
+  /api/v1/mentors/{id}/restore:
+    post:
+      responses: {}
+      summary: Восстановить наставника
+      tags:
+      - Mentors
   /api/v1/onboardings/{id}:
+    delete:
+      parameters:
+      - description: ID онбординга
+        in: path
+        name: id
+        required: true
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "204":
+          description: Онбординг отменен (мягкое удаление)
+      summary: Отменить/Архивировать онбординг
+      tags:
+      - Onboarding
     get:
       description: 'Возвращает подробные сведения: задачи, welcome-курс, тесты и отзывы
         наставника'
@@ -904,6 +1170,31 @@ paths:
               type: string
             type: object
       summary: Детальная информация по карточке онбординга
+      tags:
+      - Onboarding
+    patch:
+      consumes:
+      - application/json
+      parameters:
+      - description: ID онбординга
+        in: path
+        name: id
+        required: true
+        type: integer
+      - description: Новые данные
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/Onboarding_internal_delivery_dto.UpdateOnboardingRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/Onboarding_internal_delivery_dto.OnboardingDetailsResponse'
+      summary: Редактировать онбординг
       tags:
       - Onboarding
   /api/v1/onboardings/{id}/final-test:
@@ -944,6 +1235,44 @@ paths:
               type: string
             type: object
       summary: Получить вопросы финального тестирования новичка
+      tags:
+      - Onboarding
+  /api/v1/onboardings/{id}/final-test/reset:
+    post:
+      description: Сбрасывает флаги теста и возвращает статус на пересдачу, если новичок
+        не набрал 80%
+      parameters:
+      - description: ID онбординга
+        in: path
+        name: id
+        required: true
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/Onboarding_internal_delivery_dto.ResetTestResponse'
+        "400":
+          description: Bad Request
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "404":
+          description: Not Found
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "500":
+          description: Internal Server Error
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      summary: Сбросить финальный тест на пересдачу
       tags:
       - Onboarding
   /api/v1/onboardings/{id}/final-test/submit:
@@ -1518,6 +1847,23 @@ paths:
       summary: Удалить задачу
       tags:
       - Tasks
+    get:
+      parameters:
+      - description: ID задачи
+        in: path
+        name: id
+        required: true
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/Onboarding_internal_delivery_dto.TaskResponse'
+      summary: Получить задачу по ID
+      tags:
+      - Tasks
     put:
       consumes:
       - application/json
@@ -1563,6 +1909,106 @@ paths:
       summary: Редактировать задачу
       tags:
       - Tasks
+  /api/v1/trainings:
+    get:
+      description: Возвращает все активные (не удалённые) шаблоны тренингов для HR/админки
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            items:
+              $ref: '#/definitions/Onboarding_internal_delivery_dto.TrainingTemplateResponse'
+            type: array
+        "500":
+          description: Internal Server Error
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      summary: Получить список всех шаблонов тренингов
+      tags:
+      - Trainings
+  /api/v1/trainings/{id}:
+    delete:
+      description: Помечает шаблон тренинга как удалённый (deleted_at)
+      parameters:
+      - description: ID шаблона тренинга
+        in: path
+        name: id
+        required: true
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "204":
+          description: Тренинг удалён
+        "400":
+          description: Bad Request
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "404":
+          description: Not Found
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "500":
+          description: Internal Server Error
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      summary: Удалить тренинг (мягкое удаление)
+      tags:
+      - Trainings
+    put:
+      consumes:
+      - application/json
+      description: Обновляет существующий шаблон тренинга по ID
+      parameters:
+      - description: ID шаблона тренинга
+        in: path
+        name: id
+        required: true
+        type: integer
+      - description: Данные для обновления
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/Onboarding_internal_delivery_dto.UpdateTrainingMaterialRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/Onboarding_internal_delivery_dto.TrainingProgressResponse'
+        "400":
+          description: Bad Request
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "404":
+          description: Not Found
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "500":
+          description: Internal Server Error
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      summary: Редактировать тренинг (шаблон)
+      tags:
+      - Trainings
   /api/v1/users:
     get:
       description: 'Поиск пользователей по логину: при вводе символов логина возвращает
@@ -1596,6 +2042,27 @@ paths:
       tags:
       - Users
   /api/v1/welcome/materials:
+    get:
+      description: Возвращает все активные (не удалённые) материалы блока Welcome
+        для HR/админки
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            items:
+              $ref: '#/definitions/Onboarding_internal_delivery_dto.WelcomeContentResponse'
+            type: array
+        "500":
+          description: Internal Server Error
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      summary: Получить список всех материалов Welcome
+      tags:
+      - Welcome
     post:
       consumes:
       - application/json
@@ -1627,6 +2094,85 @@ paths:
               type: string
             type: object
       summary: Добавить тему в блок Welcome
+      tags:
+      - Welcome
+  /api/v1/welcome/materials/{id}:
+    delete:
+      description: Помечает материал блока Welcome как удалённый (deleted_at)
+      parameters:
+      - description: ID материала Welcome
+        in: path
+        name: id
+        required: true
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "204":
+          description: Материал удалён
+        "400":
+          description: Bad Request
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "404":
+          description: Not Found
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "500":
+          description: Internal Server Error
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      summary: Удалить материал Welcome (мягкое удаление)
+      tags:
+      - Welcome
+    put:
+      consumes:
+      - application/json
+      description: Обновляет существующий материал блока Welcome по ID
+      parameters:
+      - description: ID материала Welcome
+        in: path
+        name: id
+        required: true
+        type: integer
+      - description: Данные для обновления
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/Onboarding_internal_delivery_dto.UpdateWelcomeContentRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/Onboarding_internal_delivery_dto.WelcomeProgressResponse'
+        "400":
+          description: Bad Request
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "404":
+          description: Not Found
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "500":
+          description: Internal Server Error
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      summary: Редактировать материал Welcome
       tags:
       - Welcome
   /health:

@@ -84,8 +84,8 @@ func (s *onboardingService) StartOnboarding(ctx context.Context, req dto.StartOn
 	}, nil
 }
 
-func (s *onboardingService) GetOnboardingCards(ctx context.Context) ([]dto.OnboardingCardResponse, error) {
-	list, err := s.onboardingRepo.ListCards(ctx)
+func (s *onboardingService) GetOnboardingCards(ctx context.Context, status string, mentorID *uint, search string) ([]dto.OnboardingCardResponse, error) {
+	list, err := s.onboardingRepo.ListCards(ctx, status, mentorID, search)
 	if err != nil {
 		return nil, err
 	}
@@ -282,4 +282,48 @@ func calculateCombined(welcome []domain.WelcomeProgress, training []domain.Train
 		}
 	}
 	return int(math.Round(float64(done) / float64(total) * 100))
+}
+
+func (s *onboardingService) UpdateOnboarding(ctx context.Context, id uint, req dto.UpdateOnboardingRequest) (*dto.OnboardingDetailsResponse, error) {
+	if id == 0 {
+		return nil, errs.ErrInvalidInput
+	}
+
+	onboarding, err := s.onboardingRepo.GetByID(ctx, id)
+	if err != nil {
+		return nil, err
+	}
+
+	if req.PlannedEndDate != nil {
+		onboarding.PlannedEndDate = req.PlannedEndDate
+	}
+
+	if req.MentorID != nil && *req.MentorID != 0 {
+		mentor, err := s.mentorRepo.GetByID(ctx, *req.MentorID)
+		if err != nil {
+			return nil, err
+		}
+
+		onboarding.MentorID = req.MentorID
+		onboarding.Mentor = mentor
+
+		emp, _ := s.employeeRepo.GetByID(ctx, onboarding.EmployeeID)
+		if emp != nil {
+			emp.MentorID = req.MentorID
+			_ = s.employeeRepo.Update(ctx, emp)
+		}
+	}
+
+	if err := s.onboardingRepo.Update(ctx, onboarding); err != nil {
+		return nil, err
+	}
+
+	return s.GetOnboardingDetails(ctx, id)
+}
+
+func (s *onboardingService) DeleteOnboarding(ctx context.Context, id uint) error {
+	if id == 0 {
+		return errs.ErrInvalidInput
+	}
+	return s.onboardingRepo.Delete(ctx, id)
 }

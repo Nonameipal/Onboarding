@@ -3,6 +3,7 @@ package repository
 import (
 	"context"
 	"errors"
+	"time"
 
 	"Onboarding/internal/domain"
 	"Onboarding/internal/errs"
@@ -24,69 +25,9 @@ func (r *onboardingRepository) Create(ctx context.Context, onboarding *domain.On
 }
 
 func (r *onboardingRepository) GetFinalTestQuestions(ctx context.Context) ([]domain.Question, error) {
-	_ = r.db.WithContext(ctx).AutoMigrate(&domain.Question{}, &domain.Option{}, &domain.Onboarding{})
-
 	var questions []domain.Question
 	err := r.db.WithContext(ctx).Preload("Options").Find(&questions).Error
-	if err != nil {
-		return nil, err
-	}
-
-	if len(questions) == 0 {
-		defaultQuestions := []domain.Question{
-			{
-				Text: "Какова основная цель процесса онбординга в компании?",
-				Options: []domain.Option{
-					{Text: "Быстрая адаптация нового сотрудника и погружение в рабочие процессы компании", IsCorrect: true},
-					{Text: "Проверка навыков скорочтения регламентов и инструкций", IsCorrect: false},
-					{Text: "Обязательное заполнение всех бумажных формуляров в первый день", IsCorrect: false},
-				},
-			},
-			{
-				Text: "К кому новичок в первую очередь обращается при возникновении профессиональных вопросов во время адаптации?",
-				Options: []domain.Option{
-					{Text: "К назначенному ментору/наставнику", IsCorrect: true},
-					{Text: "В службу технической поддержки провайдера", IsCorrect: false},
-					{Text: "К генеральному директору компании напрямую", IsCorrect: false},
-				},
-			},
-			{
-				Text: "Что является ключевым критерием успешного прохождения испытательного срока?",
-				Options: []domain.Option{
-					{Text: "Выполнение поставленных задач онбординга и положительная оценка ментора", IsCorrect: true},
-					{Text: "Отсутствие больничных листов в первые 3 месяца", IsCorrect: false},
-					{Text: "Приход на рабочее место раньше всех сотрудников отдела", IsCorrect: false},
-				},
-			},
-			{
-				Text: "Какое основное правило информационной безопасности при работе с корпоративными данными?",
-				Options: []domain.Option{
-					{Text: "Использование сложных паролей, 2FA и запрет передачи учетных данных третьим лицам", IsCorrect: true},
-					{Text: "Хранение паролей в текстовом файле на общем диске", IsCorrect: false},
-					{Text: "Пересылка рабочих доступов в общедоступные чаты", IsCorrect: false},
-				},
-			},
-			{
-				Text: "Что происходит после того, как ментор выставляет решение 'Онбординг успешно пройден'?",
-				Options: []domain.Option{
-					{Text: "Новичок проходит финальное тестирование для закрепления результатов адаптации", IsCorrect: true},
-					{Text: "Сотрудник переводится на другой проект без предупреждения", IsCorrect: false},
-					{Text: "Испытательный срок автоматически продлевается еще на 3 месяца", IsCorrect: false},
-				},
-			},
-		}
-
-		for i := range defaultQuestions {
-			if err := r.db.WithContext(ctx).Create(&defaultQuestions[i]).Error; err != nil {
-				return nil, err
-			}
-		}
-
-		err = r.db.WithContext(ctx).Preload("Options").Find(&questions).Error
-		return questions, err
-	}
-
-	return questions, nil
+	return questions, err
 }
 
 func (r *onboardingRepository) GetByID(ctx context.Context, id uint) (*domain.Onboarding, error) {
@@ -134,18 +75,24 @@ func (r *onboardingRepository) Update(ctx context.Context, onboarding *domain.On
 	}).Error
 }
 
-func (r *onboardingRepository) ListCards(ctx context.Context) ([]domain.Onboarding, error) {
-	var onboardings []domain.Onboarding
-	err := r.db.WithContext(ctx).
-		Preload("Employee").
-		Preload("Mentor").
-		Where("deleted_at IS NULL").
-		Order("started_at DESC").
-		Find(&onboardings).Error
-	if err != nil {
-		return nil, err
+func (r *onboardingRepository) ListCards(ctx context.Context, status string, mentorID *uint, search string) ([]domain.Onboarding, error) {
+	query := r.db.WithContext(ctx).Preload("Employee").Preload("Mentor").
+		Joins("LEFT JOIN employees ON employees.id = onboardings.employee_id").
+		Where("onboardings.deleted_at IS NULL")
+
+	if status != "" {
+		query = query.Where("onboardings.status = ?", status)
 	}
-	return onboardings, nil
+	if mentorID != nil && *mentorID != 0 {
+		query = query.Where("onboardings.mentor_id = ?", mentorID)
+	}
+	if search != "" {
+		query = query.Where("employees.full_name ILIKE ?", "%"+search+"%")
+	}
+
+	var onboardings []domain.Onboarding
+	err := query.Order("onboardings.started_at DESC").Find(&onboardings).Error
+	return onboardings, err
 }
 
 func (r *onboardingRepository) GetDetails(ctx context.Context, id uint) (*domain.Onboarding, []domain.Task, []domain.WelcomeProgress, []domain.TrainingProgress, []domain.MentorAssessment, error) {
@@ -170,6 +117,19 @@ func (r *onboardingRepository) GetDetails(ctx context.Context, id uint) (*domain
 		Find(&assessments).Error
 
 	return onboarding, tasks, welcomeProgress, trainingProgress, assessments, nil
+}
+
+func (r *onboardingRepository) Delete(ctx context.Context, id uint) error {
+	now := time.Now()
+	res := r.db.WithContext(ctx).Model(&domain.Onboarding{}).
+		Where("id = ? AND deleted_at IS NULL", id).Update("deleted_at", &now)
+	if res.Error != nil {
+		return res.Error
+	}
+	if res.RowsAffected == 0 {
+		return errs.ErrOnboardingNotFound
+	}
+	return nil
 }
 
 func (r *onboardingRepository) CreateQuestion(ctx context.Context, question *domain.Question) error {

@@ -29,7 +29,8 @@ func RespondWithError(c *gin.Context, err error) {
 		errors.Is(err, errs.ErrFinalTestResetNotAllowed):
 		c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
 	case errors.Is(err, errs.ErrOnboardingAlreadyStarted),
-		errors.Is(err, errs.ErrMentorAlreadyExists):
+		errors.Is(err, errs.ErrMentorAlreadyExists),
+		errors.Is(err, errs.ErrMentorHasActiveEmployees):
 		c.JSON(http.StatusConflict, gin.H{"error": err.Error()})
 	case errors.Is(err, errs.ErrEmployeeHasNoMentor),
 		errors.Is(err, errs.ErrOnboardingHasNoMentor):

@@ -279,6 +279,186 @@ const docTemplate = `{
                 }
             }
         },
+        "/api/v1/employees/{id}/restore": {
+            "post": {
+                "tags": [
+                    "Employees"
+                ],
+                "summary": "Восстановить новичка",
+                "responses": {}
+            }
+        },
+        "/api/v1/final-test/questions": {
+            "post": {
+                "description": "Добавляет новый вопрос с вариантами ответов",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "FinalTest"
+                ],
+                "summary": "Создать вопрос для финального теста",
+                "parameters": [
+                    {
+                        "description": "Данные вопроса",
+                        "name": "body",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/Onboarding_internal_delivery_dto.CreateQuestionRequest"
+                        }
+                    }
+                ],
+                "responses": {
+                    "201": {
+                        "description": "Created",
+                        "schema": {
+                            "$ref": "#/definitions/Onboarding_internal_delivery_dto.QuestionResponse"
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": {
+                                "type": "string"
+                            }
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": {
+                                "type": "string"
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/v1/final-test/questions/{id}": {
+            "put": {
+                "description": "Редактирует текст вопроса и варианты ответов",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "FinalTest"
+                ],
+                "summary": "Обновить вопрос финального теста",
+                "parameters": [
+                    {
+                        "type": "integer",
+                        "description": "ID вопроса",
+                        "name": "id",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "description": "Данные для обновления",
+                        "name": "body",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/Onboarding_internal_delivery_dto.UpdateQuestionRequest"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/Onboarding_internal_delivery_dto.QuestionResponse"
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": {
+                                "type": "string"
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": {
+                                "type": "string"
+                            }
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": {
+                                "type": "string"
+                            }
+                        }
+                    }
+                }
+            },
+            "delete": {
+                "description": "Полностью удаляет вопрос и его варианты ответов",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "FinalTest"
+                ],
+                "summary": "Удалить вопрос финального теста",
+                "parameters": [
+                    {
+                        "type": "integer",
+                        "description": "ID вопроса",
+                        "name": "id",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "204": {
+                        "description": "Вопрос удалён"
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": {
+                                "type": "string"
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": {
+                                "type": "string"
+                            }
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": {
+                                "type": "string"
+                            }
+                        }
+                    }
+                }
+            }
+        },
         "/api/v1/mentors": {
             "get": {
                 "description": "Возвращает список всех наставников",
@@ -552,6 +732,15 @@ const docTemplate = `{
                 }
             }
         },
+        "/api/v1/mentors/{id}/restore": {
+            "post": {
+                "tags": [
+                    "Mentors"
+                ],
+                "summary": "Восстановить наставника",
+                "responses": {}
+            }
+        },
         "/api/v1/onboardings/cards": {
             "get": {
                 "description": "Возвращает список карточек новичков со статусами и наставниками для главного окна",
@@ -717,6 +906,67 @@ const docTemplate = `{
                         }
                     }
                 }
+            },
+            "delete": {
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Onboarding"
+                ],
+                "summary": "Отменить/Архивировать онбординг",
+                "parameters": [
+                    {
+                        "type": "integer",
+                        "description": "ID онбординга",
+                        "name": "id",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "204": {
+                        "description": "Онбординг отменен (мягкое удаление)"
+                    }
+                }
+            },
+            "patch": {
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Onboarding"
+                ],
+                "summary": "Редактировать онбординг",
+                "parameters": [
+                    {
+                        "type": "integer",
+                        "description": "ID онбординга",
+                        "name": "id",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "description": "Новые данные",
+                        "name": "body",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/Onboarding_internal_delivery_dto.UpdateOnboardingRequest"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/Onboarding_internal_delivery_dto.OnboardingDetailsResponse"
+                        }
+                    }
+                }
             }
         },
         "/api/v1/onboardings/{id}/final-test": {
@@ -768,6 +1018,62 @@ const docTemplate = `{
                     },
                     "500": {
                         "description": "Внутренняя ошибка сервера",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": {
+                                "type": "string"
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/v1/onboardings/{id}/final-test/reset": {
+            "post": {
+                "description": "Сбрасывает флаги теста и возвращает статус на пересдачу, если новичок не набрал 80%",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Onboarding"
+                ],
+                "summary": "Сбросить финальный тест на пересдачу",
+                "parameters": [
+                    {
+                        "type": "integer",
+                        "description": "ID онбординга",
+                        "name": "id",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/Onboarding_internal_delivery_dto.ResetTestResponse"
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": {
+                                "type": "string"
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": {
+                                "type": "string"
+                            }
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
                         "schema": {
                             "type": "object",
                             "additionalProperties": {
@@ -1463,6 +1769,32 @@ const docTemplate = `{
             }
         },
         "/api/v1/tasks/{id}": {
+            "get": {
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Tasks"
+                ],
+                "summary": "Получить задачу по ID",
+                "parameters": [
+                    {
+                        "type": "integer",
+                        "description": "ID задачи",
+                        "name": "id",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/Onboarding_internal_delivery_dto.TaskResponse"
+                        }
+                    }
+                }
+            },
             "put": {
                 "description": "Обновляет поля задачи (title, description, deadline, curator_id, status)",
                 "consumes": [
@@ -1581,6 +1913,157 @@ const docTemplate = `{
                 }
             }
         },
+        "/api/v1/trainings": {
+            "get": {
+                "description": "Возвращает все активные (не удалённые) шаблоны тренингов для HR/админки",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Trainings"
+                ],
+                "summary": "Получить список всех шаблонов тренингов",
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "type": "array",
+                            "items": {
+                                "$ref": "#/definitions/Onboarding_internal_delivery_dto.TrainingTemplateResponse"
+                            }
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": {
+                                "type": "string"
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/v1/trainings/{id}": {
+            "put": {
+                "description": "Обновляет существующий шаблон тренинга по ID",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Trainings"
+                ],
+                "summary": "Редактировать тренинг (шаблон)",
+                "parameters": [
+                    {
+                        "type": "integer",
+                        "description": "ID шаблона тренинга",
+                        "name": "id",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "description": "Данные для обновления",
+                        "name": "body",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/Onboarding_internal_delivery_dto.UpdateTrainingMaterialRequest"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/Onboarding_internal_delivery_dto.TrainingProgressResponse"
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": {
+                                "type": "string"
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": {
+                                "type": "string"
+                            }
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": {
+                                "type": "string"
+                            }
+                        }
+                    }
+                }
+            },
+            "delete": {
+                "description": "Помечает шаблон тренинга как удалённый (deleted_at)",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Trainings"
+                ],
+                "summary": "Удалить тренинг (мягкое удаление)",
+                "parameters": [
+                    {
+                        "type": "integer",
+                        "description": "ID шаблона тренинга",
+                        "name": "id",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "204": {
+                        "description": "Тренинг удалён"
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": {
+                                "type": "string"
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": {
+                                "type": "string"
+                            }
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": {
+                                "type": "string"
+                            }
+                        }
+                    }
+                }
+            }
+        },
         "/api/v1/users": {
             "get": {
                 "description": "Поиск пользователей по логину: при вводе символов логина возвращает список подходящих пользователей для выпадающего списка, чтобы выбрать нужного и получить его user_id для создания наставника",
@@ -1628,6 +2111,36 @@ const docTemplate = `{
             }
         },
         "/api/v1/welcome/materials": {
+            "get": {
+                "description": "Возвращает все активные (не удалённые) материалы блока Welcome для HR/админки",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Welcome"
+                ],
+                "summary": "Получить список всех материалов Welcome",
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "type": "array",
+                            "items": {
+                                "$ref": "#/definitions/Onboarding_internal_delivery_dto.WelcomeContentResponse"
+                            }
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": {
+                                "type": "string"
+                            }
+                        }
+                    }
+                }
+            },
             "post": {
                 "description": "Создает новый ознакомительный материал",
                 "consumes": [
@@ -1660,6 +2173,125 @@ const docTemplate = `{
                     },
                     "400": {
                         "description": "Bad Request",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": {
+                                "type": "string"
+                            }
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": {
+                                "type": "string"
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/v1/welcome/materials/{id}": {
+            "put": {
+                "description": "Обновляет существующий материал блока Welcome по ID",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Welcome"
+                ],
+                "summary": "Редактировать материал Welcome",
+                "parameters": [
+                    {
+                        "type": "integer",
+                        "description": "ID материала Welcome",
+                        "name": "id",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "description": "Данные для обновления",
+                        "name": "body",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/Onboarding_internal_delivery_dto.UpdateWelcomeContentRequest"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/Onboarding_internal_delivery_dto.WelcomeProgressResponse"
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": {
+                                "type": "string"
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": {
+                                "type": "string"
+                            }
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": {
+                                "type": "string"
+                            }
+                        }
+                    }
+                }
+            },
+            "delete": {
+                "description": "Помечает материал блока Welcome как удалённый (deleted_at)",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Welcome"
+                ],
+                "summary": "Удалить материал Welcome (мягкое удаление)",
+                "parameters": [
+                    {
+                        "type": "integer",
+                        "description": "ID материала Welcome",
+                        "name": "id",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "204": {
+                        "description": "Материал удалён"
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": {
+                                "type": "string"
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
                         "schema": {
                             "type": "object",
                             "additionalProperties": {
@@ -1775,6 +2407,38 @@ const docTemplate = `{
             "properties": {
                 "user_id": {
                     "type": "integer"
+                }
+            }
+        },
+        "Onboarding_internal_delivery_dto.CreateOptionInput": {
+            "type": "object",
+            "required": [
+                "text"
+            ],
+            "properties": {
+                "is_correct": {
+                    "type": "boolean"
+                },
+                "text": {
+                    "type": "string"
+                }
+            }
+        },
+        "Onboarding_internal_delivery_dto.CreateQuestionRequest": {
+            "type": "object",
+            "required": [
+                "options",
+                "text"
+            ],
+            "properties": {
+                "options": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/Onboarding_internal_delivery_dto.CreateOptionInput"
+                    }
+                },
+                "text": {
+                    "type": "string"
                 }
             }
         },
@@ -2111,6 +2775,48 @@ const docTemplate = `{
                 }
             }
         },
+        "Onboarding_internal_delivery_dto.QuestionOptionResp": {
+            "type": "object",
+            "properties": {
+                "id": {
+                    "type": "integer"
+                },
+                "is_correct": {
+                    "type": "boolean"
+                },
+                "text": {
+                    "type": "string"
+                }
+            }
+        },
+        "Onboarding_internal_delivery_dto.QuestionResponse": {
+            "type": "object",
+            "properties": {
+                "id": {
+                    "type": "integer"
+                },
+                "options": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/Onboarding_internal_delivery_dto.QuestionOptionResp"
+                    }
+                },
+                "text": {
+                    "type": "string"
+                }
+            }
+        },
+        "Onboarding_internal_delivery_dto.ResetTestResponse": {
+            "type": "object",
+            "properties": {
+                "message": {
+                    "type": "string"
+                },
+                "status": {
+                    "type": "string"
+                }
+            }
+        },
         "Onboarding_internal_delivery_dto.StartOnboardingRequest": {
             "type": "object",
             "required": [
@@ -2364,6 +3070,35 @@ const docTemplate = `{
                 }
             }
         },
+        "Onboarding_internal_delivery_dto.TrainingTemplateResponse": {
+            "type": "object",
+            "properties": {
+                "description": {
+                    "type": "string"
+                },
+                "file_format": {
+                    "type": "string"
+                },
+                "file_name": {
+                    "type": "string"
+                },
+                "file_path": {
+                    "type": "string"
+                },
+                "id": {
+                    "type": "integer"
+                },
+                "is_required": {
+                    "type": "boolean"
+                },
+                "material_name": {
+                    "type": "string"
+                },
+                "order_number": {
+                    "type": "integer"
+                }
+            }
+        },
         "Onboarding_internal_delivery_dto.UpdateEmployeeRequest": {
             "type": "object",
             "properties": {
@@ -2398,6 +3133,31 @@ const docTemplate = `{
                 }
             }
         },
+        "Onboarding_internal_delivery_dto.UpdateOnboardingRequest": {
+            "type": "object",
+            "properties": {
+                "mentor_id": {
+                    "type": "integer"
+                },
+                "planned_end_date": {
+                    "type": "string"
+                }
+            }
+        },
+        "Onboarding_internal_delivery_dto.UpdateQuestionRequest": {
+            "type": "object",
+            "properties": {
+                "options": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/Onboarding_internal_delivery_dto.CreateOptionInput"
+                    }
+                },
+                "text": {
+                    "type": "string"
+                }
+            }
+        },
         "Onboarding_internal_delivery_dto.UpdateTaskRequest": {
             "type": "object",
             "properties": {
@@ -2418,6 +3178,49 @@ const docTemplate = `{
                 }
             }
         },
+        "Onboarding_internal_delivery_dto.UpdateTrainingMaterialRequest": {
+            "type": "object",
+            "properties": {
+                "description": {
+                    "type": "string"
+                },
+                "file_format": {
+                    "type": "string"
+                },
+                "file_name": {
+                    "type": "string"
+                },
+                "file_path": {
+                    "type": "string"
+                },
+                "is_required": {
+                    "type": "boolean"
+                },
+                "material_name": {
+                    "type": "string"
+                }
+            }
+        },
+        "Onboarding_internal_delivery_dto.UpdateWelcomeContentRequest": {
+            "type": "object",
+            "properties": {
+                "content": {
+                    "type": "string"
+                },
+                "file_format": {
+                    "type": "string"
+                },
+                "file_name": {
+                    "type": "string"
+                },
+                "file_path": {
+                    "type": "string"
+                },
+                "topic": {
+                    "type": "string"
+                }
+            }
+        },
         "Onboarding_internal_delivery_dto.UserResponse": {
             "type": "object",
             "properties": {
@@ -2434,6 +3237,29 @@ const docTemplate = `{
                     "type": "string"
                 },
                 "phone": {
+                    "type": "string"
+                }
+            }
+        },
+        "Onboarding_internal_delivery_dto.WelcomeContentResponse": {
+            "type": "object",
+            "properties": {
+                "content": {
+                    "type": "string"
+                },
+                "file_format": {
+                    "type": "string"
+                },
+                "file_name": {
+                    "type": "string"
+                },
+                "file_path": {
+                    "type": "string"
+                },
+                "id": {
+                    "type": "integer"
+                },
+                "topic": {
                     "type": "string"
                 }
             }
