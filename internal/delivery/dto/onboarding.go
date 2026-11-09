@@ -67,6 +67,6 @@ type MentorAssessmentItemResponse struct {
 } 
 
 type UpdateOnboardingRequest struct { 
-	MentorID   *uint  `json:"mentor_id, omitempty"`
-	PlannedEndDate  *time.Time  `json:"planned_end_date, omitempty"`
+	MentorID   *uint  `json:"mentor_id"`
+	PlannedEndDate  *time.Time  `json:"planned_end_date"`
 }

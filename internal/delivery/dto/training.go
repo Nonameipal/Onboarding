@@ -29,8 +29,8 @@ type CreateTrainingMaterialRequest struct {
 	MaterialName string `json:"material_name" binding:"required"`
 	Description  string `json:"description"`
 	FileName     string `json:"file_name"`
-	FileFormat   string `json:"file_format"` // "link", "video", "document", "other"
-	FilePath     string `json:"file_path"`   // URL or path
+	FileFormat   string `json:"file_format"` 
+	FilePath     string `json:"file_path"`  
 	IsRequired   bool   `json:"is_required"`
 }
 
