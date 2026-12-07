@@ -2,6 +2,7 @@ package service
 
 import (
 	"context"
+	"errors"
 	"strings"
 
 	"Onboarding/internal/delivery/dto"
@@ -34,10 +35,10 @@ func (s *onboardingService) GetEmployeeByID(ctx context.Context, id uint) (*dto.
 }
 
 func (s *onboardingService) CreateEmployee(ctx context.Context, req dto.CreateEmployeeRequest) (*dto.EmployeeResponse, error) {
-	fullName := strings.TrimSpace(req.FullName)
-	phone := strings.TrimSpace(req.Phone)
-
-	if fullName == "" || req.YearOfBirth <= 1900 || phone == "" || req.MentorID == 0 {
+	if req.AOEmployeeID <= 0 || req.MentorID == 0 {
+		return nil, errs.ErrInvalidInput
+	}
+	if req.YearOfBirth != 0 && req.YearOfBirth <= 1900 {
 		return nil, errs.ErrInvalidInput
 	}
 
@@ -46,20 +47,49 @@ func (s *onboardingService) CreateEmployee(ctx context.Context, req dto.CreateEm
 		return nil, err
 	}
 
-	emp := domain.Employee{
-		FullName:    fullName,
-		YearOfBirth: req.YearOfBirth,
-		Phone:       phone,
-		MentorID:    &req.MentorID,
-		Mentor:      mentor,
-		IsActive:    true,
-	}
-
-	if err := s.employeeRepo.Create(ctx, &emp); err != nil {
+	aoEmployee, err := s.directory.GetEmployee(ctx, req.AOEmployeeID)
+	if err != nil {
 		return nil, err
 	}
 
-	resp := toEmployeeResponse(&emp)
+	phone := strings.TrimSpace(req.Phone)
+	if phone == "" {
+		phone = aoEmployee.Phone
+	}
+
+	// Если новичка уже добавляли и удалили — восстанавливаем запись.
+	existing, err := s.employeeRepo.GetByAOEmployeeID(ctx, req.AOEmployeeID)
+	if err != nil && !errors.Is(err, errs.ErrEmployeeNotFound) {
+		return nil, err
+	}
+	emp := existing
+	if emp != nil && emp.DeletedAt == nil {
+		return nil, errs.ErrEmployeeAlreadyExists
+	}
+	if emp == nil {
+		emp = &domain.Employee{AOEmployeeID: aoEmployee.ID}
+	}
+	emp.Login = aoEmployee.Login
+	emp.FullName = aoEmployee.FullName
+	emp.Email = aoEmployee.Email
+	emp.Phone = phone
+	emp.YearOfBirth = req.YearOfBirth
+	emp.MentorID = &req.MentorID
+	emp.Mentor = mentor
+	emp.IsActive = true
+	emp.DeletedAt = nil
+
+	if emp.ID == 0 {
+		err = s.employeeRepo.Create(ctx, emp)
+	} else {
+		err = s.employeeRepo.Update(ctx, emp)
+	}
+	if err != nil {
+		return nil, err
+	}
+	s.grantRole(ctx, emp.AOEmployeeID, domain.ServiceRoleBasic)
+
+	resp := toEmployeeResponse(emp)
 	return &resp, nil
 }
 
@@ -106,12 +136,19 @@ func (s *onboardingService) UpdateEmployee(ctx context.Context, id uint, req dto
 			emp.Mentor = mentor
 		}
 	}
+	wasActive := emp.IsActive
 	if req.IsActive != nil {
 		emp.IsActive = *req.IsActive
 	}
 
 	if err := s.employeeRepo.Update(ctx, emp); err != nil {
 		return nil, err
+	}
+	switch {
+	case wasActive && !emp.IsActive:
+		s.revokeRole(ctx, emp.AOEmployeeID, domain.ServiceRoleBasic)
+	case !wasActive && emp.IsActive:
+		s.grantRole(ctx, emp.AOEmployeeID, domain.ServiceRoleBasic)
 	}
 
 	resp := toEmployeeResponse(emp)
@@ -122,17 +159,28 @@ func (s *onboardingService) DeleteEmployee(ctx context.Context, id uint) error {
 	if id == 0 {
 		return errs.ErrInvalidInput
 	}
-	return s.employeeRepo.Delete(ctx, id)
+	emp, err := s.employeeRepo.GetByID(ctx, id)
+	if err != nil {
+		return err
+	}
+	if err := s.employeeRepo.Delete(ctx, id); err != nil {
+		return err
+	}
+	s.revokeRole(ctx, emp.AOEmployeeID, domain.ServiceRoleBasic)
+	return nil
 }
 
 func toEmployeeResponse(emp *domain.Employee) dto.EmployeeResponse {
 	resp := dto.EmployeeResponse{
-		ID:          emp.ID,
-		FullName:    emp.FullName,
-		YearOfBirth: emp.YearOfBirth,
-		Phone:       emp.Phone,
-		MentorID:    emp.MentorID,
-		IsActive:    emp.IsActive,
+		ID:           emp.ID,
+		AOEmployeeID: emp.AOEmployeeID,
+		Login:        emp.Login,
+		FullName:     emp.FullName,
+		YearOfBirth:  emp.YearOfBirth,
+		Email:        emp.Email,
+		Phone:        emp.Phone,
+		MentorID:     emp.MentorID,
+		IsActive:     emp.IsActive,
 	}
 	if emp.Mentor != nil {
 		resp.MentorFullName = emp.Mentor.FullName
@@ -144,5 +192,11 @@ func (s*onboardingService) RestoreEmployee( ctx context.Context, id uint) error 
 	if id==0 { 
 		return errs.ErrInvalidInput
 	}
-	return s.employeeRepo.Restore(ctx, id)
+	if err := s.employeeRepo.Restore(ctx, id); err != nil {
+		return err
+	}
+	if emp, err := s.employeeRepo.GetByID(ctx, id); err == nil && emp.IsActive {
+		s.grantRole(ctx, emp.AOEmployeeID, domain.ServiceRoleBasic)
+	}
+	return nil
 }

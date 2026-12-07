@@ -39,6 +39,22 @@ func (r *employeeRepository) GetByID(ctx context.Context, id uint) (*domain.Empl
 	return &employee, nil
 }
 
+// GetByAOEmployeeID ищет новичка по ID сотрудника ActiveOne, включая удалённых.
+func (r *employeeRepository) GetByAOEmployeeID(ctx context.Context, aoEmployeeID int64) (*domain.Employee, error) {
+	var employee domain.Employee
+	err := r.db.WithContext(ctx).
+		Preload("Mentor").
+		Where("ao_employee_id = ?", aoEmployeeID).
+		First(&employee).Error
+	if err != nil {
+		if errors.Is(err, gorm.ErrRecordNotFound) {
+			return nil, errs.ErrEmployeeNotFound
+		}
+		return nil, err
+	}
+	return &employee, nil
+}
+
 func (r *employeeRepository) List(ctx context.Context) ([]domain.Employee, error) {
 	var employees []domain.Employee
 	err := r.db.WithContext(ctx).

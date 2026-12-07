@@ -46,10 +46,11 @@ func (r *mentorRepository) GetByID(ctx context.Context, id uint) (*domain.Mentor
 	return &mentor, nil
 }
 
-func (r *mentorRepository) GetByExternalID(ctx context.Context, extID string) (*domain.Mentor, error) {
+// GetByAOEmployeeID ищет наставника по ID сотрудника ActiveOne, включая удалённых.
+func (r *mentorRepository) GetByAOEmployeeID(ctx context.Context, aoEmployeeID int64) (*domain.Mentor, error) {
 	var mentor domain.Mentor
 	err := r.db.WithContext(ctx).
-		Where("external_id = ?", extID).
+		Where("ao_employee_id = ?", aoEmployeeID).
 		First(&mentor).Error
 	if err != nil {
 		if errors.Is(err, gorm.ErrRecordNotFound) {

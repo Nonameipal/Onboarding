@@ -17,6 +17,11 @@ const docTemplate = `{
     "paths": {
         "/api/v1/employees": {
             "get": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
                 "description": "Возвращает список всех новичков",
                 "produces": [
                     "application/json"
@@ -47,7 +52,12 @@ const docTemplate = `{
                 }
             },
             "post": {
-                "description": "Создает запись нового сотрудника и привязывает выбранного наставника",
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "description": "Добавляет сотрудника ActiveOne (ao_employee_id из GET /api/v1/users) как новичка и привязывает наставника. ФИО, email и телефон берутся из ActiveOne.",
                 "consumes": [
                     "application/json"
                 ],
@@ -60,7 +70,7 @@ const docTemplate = `{
                 "summary": "Добавить новичка",
                 "parameters": [
                     {
-                        "description": "Данные новичка и ID ментора",
+                        "description": "ID сотрудника ActiveOne и ID наставника",
                         "name": "body",
                         "in": "body",
                         "required": true,
@@ -108,6 +118,11 @@ const docTemplate = `{
         },
         "/api/v1/employees/{id}": {
             "get": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
                 "description": "Возвращает данные новичка по ID",
                 "produces": [
                     "application/json"
@@ -162,6 +177,11 @@ const docTemplate = `{
                 }
             },
             "put": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
                 "description": "Обновляет данные новичка по ID",
                 "consumes": [
                     "application/json"
@@ -228,6 +248,11 @@ const docTemplate = `{
                 }
             },
             "delete": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
                 "description": "Удаляет запись сотрудника по ID",
                 "produces": [
                     "application/json"
@@ -281,6 +306,11 @@ const docTemplate = `{
         },
         "/api/v1/employees/{id}/restore": {
             "post": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
                 "tags": [
                     "Employees"
                 ],
@@ -290,6 +320,11 @@ const docTemplate = `{
         },
         "/api/v1/final-test/questions": {
             "post": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
                 "description": "Добавляет новый вопрос с вариантами ответов",
                 "consumes": [
                     "application/json"
@@ -342,6 +377,11 @@ const docTemplate = `{
         },
         "/api/v1/final-test/questions/{id}": {
             "put": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
                 "description": "Редактирует текст вопроса и варианты ответов",
                 "consumes": [
                     "application/json"
@@ -408,6 +448,11 @@ const docTemplate = `{
                 }
             },
             "delete": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
                 "description": "Полностью удаляет вопрос и его варианты ответов",
                 "produces": [
                     "application/json"
@@ -459,8 +504,212 @@ const docTemplate = `{
                 }
             }
         },
+        "/api/v1/hrs": {
+            "get": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "description": "HR — администраторы Онбординга. Доступно: super_admin ActiveOne.",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "HR"
+                ],
+                "summary": "Список HR",
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "type": "array",
+                            "items": {
+                                "$ref": "#/definitions/Onboarding_internal_delivery_dto.HRResponse"
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "Недостаточно прав",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": {
+                                "type": "string"
+                            }
+                        }
+                    }
+                }
+            },
+            "post": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "description": "Делает сотрудника ActiveOne администратором Онбординга. Доступно: super_admin ActiveOne.",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "HR"
+                ],
+                "summary": "Назначить HR",
+                "parameters": [
+                    {
+                        "description": "ID сотрудника ActiveOne",
+                        "name": "body",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/Onboarding_internal_delivery_dto.CreateHRRequest"
+                        }
+                    }
+                ],
+                "responses": {
+                    "201": {
+                        "description": "Created",
+                        "schema": {
+                            "$ref": "#/definitions/Onboarding_internal_delivery_dto.HRResponse"
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": {
+                                "type": "string"
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": {
+                                "type": "string"
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "Сотрудник не найден в ActiveOne",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": {
+                                "type": "string"
+                            }
+                        }
+                    },
+                    "409": {
+                        "description": "Уже HR",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": {
+                                "type": "string"
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/v1/hrs/{id}": {
+            "delete": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "description": "Доступно: super_admin ActiveOne.",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "HR"
+                ],
+                "summary": "Снять HR",
+                "parameters": [
+                    {
+                        "type": "integer",
+                        "description": "ID записи HR",
+                        "name": "id",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": {
+                                "type": "string"
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": {
+                                "type": "string"
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": {
+                                "type": "string"
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/v1/me": {
+            "get": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "description": "Текущий сотрудник из токена ActiveOne и его роли в Онбординге (admin, mentor, newcomer). Токен получается в ActiveOne: POST /auth/login.",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Auth"
+                ],
+                "summary": "Мой профиль",
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/Onboarding_internal_delivery_dto.MeResponse"
+                        }
+                    },
+                    "401": {
+                        "description": "Нет токена или токен недействителен",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": {
+                                "type": "string"
+                            }
+                        }
+                    }
+                }
+            }
+        },
         "/api/v1/mentors": {
             "get": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
                 "description": "Возвращает список всех наставников",
                 "produces": [
                     "application/json"
@@ -491,7 +740,12 @@ const docTemplate = `{
                 }
             },
             "post": {
-                "description": "Назначает существующего пользователя системы наставником по его ID из таблицы users",
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "description": "Назначает сотрудника ActiveOne наставником. ao_employee_id — поле id из GET /api/v1/users",
                 "consumes": [
                     "application/json"
                 ],
@@ -504,7 +758,7 @@ const docTemplate = `{
                 "summary": "Создать наставника",
                 "parameters": [
                     {
-                        "description": "ID пользователя {user_id: 1}",
+                        "description": "ID сотрудника ActiveOne {ao_employee_id: 1}",
                         "name": "body",
                         "in": "body",
                         "required": true,
@@ -530,7 +784,7 @@ const docTemplate = `{
                         }
                     },
                     "404": {
-                        "description": "Пользователь не найден",
+                        "description": "Сотрудник не найден в ActiveOne",
                         "schema": {
                             "type": "object",
                             "additionalProperties": {
@@ -561,6 +815,11 @@ const docTemplate = `{
         },
         "/api/v1/mentors/{id}": {
             "get": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
                 "description": "Возвращает данные наставника по ID",
                 "produces": [
                     "application/json"
@@ -615,6 +874,11 @@ const docTemplate = `{
                 }
             },
             "put": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
                 "description": "Обновляет данные наставника по ID",
                 "consumes": [
                     "application/json"
@@ -681,6 +945,11 @@ const docTemplate = `{
                 }
             },
             "delete": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
                 "description": "Мягко удаляет наставника по ID",
                 "produces": [
                     "application/json"
@@ -734,6 +1003,11 @@ const docTemplate = `{
         },
         "/api/v1/mentors/{id}/restore": {
             "post": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
                 "tags": [
                     "Mentors"
                 ],
@@ -743,6 +1017,11 @@ const docTemplate = `{
         },
         "/api/v1/onboardings/cards": {
             "get": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
                 "description": "Возвращает список карточек новичков со статусами и наставниками для главного окна",
                 "produces": [
                     "application/json"
@@ -775,6 +1054,11 @@ const docTemplate = `{
         },
         "/api/v1/onboardings/start": {
             "post": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
                 "description": "Запускает процесс адаптации новичка со статусом 'Онбординг запущен'",
                 "consumes": [
                     "application/json"
@@ -854,6 +1138,11 @@ const docTemplate = `{
         },
         "/api/v1/onboardings/{id}": {
             "get": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
                 "description": "Возвращает подробные сведения: задачи, welcome-курс, тесты и отзывы наставника",
                 "produces": [
                     "application/json"
@@ -908,6 +1197,11 @@ const docTemplate = `{
                 }
             },
             "delete": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
                 "produces": [
                     "application/json"
                 ],
@@ -931,6 +1225,11 @@ const docTemplate = `{
                 }
             },
             "patch": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
                 "consumes": [
                     "application/json"
                 ],
@@ -971,6 +1270,11 @@ const docTemplate = `{
         },
         "/api/v1/onboardings/{id}/final-test": {
             "get": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
                 "description": "Возвращает вопросы теста. Доступно только после решения руководителя 'Онбординг успешно пройден'",
                 "produces": [
                     "application/json"
@@ -1030,6 +1334,11 @@ const docTemplate = `{
         },
         "/api/v1/onboardings/{id}/final-test/reset": {
             "post": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
                 "description": "Сбрасывает флаги теста и возвращает статус на пересдачу, если новичок не набрал 80%",
                 "produces": [
                     "application/json"
@@ -1086,6 +1395,11 @@ const docTemplate = `{
         },
         "/api/v1/onboardings/{id}/final-test/submit": {
             "post": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
                 "description": "Проверяет ответы новичка (проходной балл 80%). При успешной сдаче статус меняется на 'Онбординг успешно завершен'",
                 "consumes": [
                     "application/json"
@@ -1154,6 +1468,11 @@ const docTemplate = `{
         },
         "/api/v1/onboardings/{id}/manager-assessment": {
             "get": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
                 "description": "Возвращает последнюю оценку руководителя по онбордингу (с автоматическим отображением ментора)",
                 "produces": [
                     "application/json"
@@ -1208,6 +1527,11 @@ const docTemplate = `{
                 }
             },
             "post": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
                 "description": "Создаёт оценку руководителя: автоматически подтягивает ментора, принимает комментарий и одно из трёх решений. При «Требуется дополнительное время» обязателен new_date (не дальше 3 месяцев)",
                 "consumes": [
                     "application/json"
@@ -1285,6 +1609,11 @@ const docTemplate = `{
         },
         "/api/v1/onboardings/{id}/tasks": {
             "get": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
                 "description": "Возвращает все задачи указанного процесса онбординга",
                 "produces": [
                     "application/json"
@@ -1342,6 +1671,11 @@ const docTemplate = `{
                 }
             },
             "post": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
                 "description": "Создаёт задачу для указанного процесса онбординга с дедлайном и куратором",
                 "consumes": [
                     "application/json"
@@ -1410,6 +1744,11 @@ const docTemplate = `{
         },
         "/api/v1/onboardings/{id}/tasks/progress": {
             "get": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
                 "description": "Возвращает данные для диаграммы прогресса: total, completed, percent",
                 "produces": [
                     "application/json"
@@ -1466,6 +1805,11 @@ const docTemplate = `{
         },
         "/api/v1/onboardings/{id}/trainings": {
             "get": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
                 "description": "Возвращает список материалов, чекбоксы прохождения и процент выполнения",
                 "produces": [
                     "application/json"
@@ -1520,6 +1864,11 @@ const docTemplate = `{
                 }
             },
             "post": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
                 "description": "Добавляет обучающий материал в произвольном формате (ссылка, видео, документ)",
                 "consumes": [
                     "application/json"
@@ -1588,6 +1937,11 @@ const docTemplate = `{
         },
         "/api/v1/onboardings/{id}/trainings/{template_id}/toggle": {
             "patch": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
                 "description": "Меняет статус тренинга 'Пройден' / 'Не пройден' и пересчитывает общий прогресс",
                 "produces": [
                     "application/json"
@@ -1651,6 +2005,11 @@ const docTemplate = `{
         },
         "/api/v1/onboardings/{id}/welcome": {
             "get": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
                 "description": "Возвращает список тем welcome, статус прохождения и процент выполнения (Progress Chart)",
                 "produces": [
                     "application/json"
@@ -1707,6 +2066,11 @@ const docTemplate = `{
         },
         "/api/v1/onboardings/{id}/welcome/{content_id}/toggle": {
             "patch": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
                 "description": "Меняет статус темы 'Пройден' / 'Не пройден' и возвращает обновленный процент Welcome",
                 "produces": [
                     "application/json"
@@ -1770,6 +2134,11 @@ const docTemplate = `{
         },
         "/api/v1/tasks/{id}": {
             "get": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
                 "produces": [
                     "application/json"
                 ],
@@ -1796,6 +2165,11 @@ const docTemplate = `{
                 }
             },
             "put": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
                 "description": "Обновляет поля задачи (title, description, deadline, curator_id, status)",
                 "consumes": [
                     "application/json"
@@ -1862,6 +2236,11 @@ const docTemplate = `{
                 }
             },
             "delete": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
                 "description": "Удаляет задачу по ID",
                 "produces": [
                     "application/json"
@@ -1915,6 +2294,11 @@ const docTemplate = `{
         },
         "/api/v1/trainings": {
             "get": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
                 "description": "Возвращает все активные (не удалённые) шаблоны тренингов для HR/админки",
                 "produces": [
                     "application/json"
@@ -1947,6 +2331,11 @@ const docTemplate = `{
         },
         "/api/v1/trainings/{id}": {
             "put": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
                 "description": "Обновляет существующий шаблон тренинга по ID",
                 "consumes": [
                     "application/json"
@@ -2013,6 +2402,11 @@ const docTemplate = `{
                 }
             },
             "delete": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
                 "description": "Помечает шаблон тренинга как удалённый (deleted_at)",
                 "produces": [
                     "application/json"
@@ -2066,14 +2460,19 @@ const docTemplate = `{
         },
         "/api/v1/users": {
             "get": {
-                "description": "Поиск пользователей по логину: при вводе символов логина возвращает список подходящих пользователей для выпадающего списка, чтобы выбрать нужного и получить его user_id для создания наставника",
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "description": "Ищет активных сотрудников ActiveOne по логину, ФИО, email или телефону. Поле id из ответа передаётся как ao_employee_id при создании наставника, новичка или HR. Доступно: HR.",
                 "produces": [
                     "application/json"
                 ],
                 "tags": [
                     "Users"
                 ],
-                "summary": "Живой поиск пользователей по логину (autocomplete как в Google)",
+                "summary": "Поиск сотрудников ActiveOne (autocomplete)",
                 "parameters": [
                     {
                         "type": "string",
@@ -2112,6 +2511,11 @@ const docTemplate = `{
         },
         "/api/v1/welcome/materials": {
             "get": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
                 "description": "Возвращает все активные (не удалённые) материалы блока Welcome для HR/админки",
                 "produces": [
                     "application/json"
@@ -2142,6 +2546,11 @@ const docTemplate = `{
                 }
             },
             "post": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
                 "description": "Создает новый ознакомительный материал",
                 "consumes": [
                     "application/json"
@@ -2194,6 +2603,11 @@ const docTemplate = `{
         },
         "/api/v1/welcome/materials/{id}": {
             "put": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
                 "description": "Обновляет существующий материал блока Welcome по ID",
                 "consumes": [
                     "application/json"
@@ -2260,6 +2674,11 @@ const docTemplate = `{
                 }
             },
             "delete": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
                 "description": "Помечает материал блока Welcome как удалённый (deleted_at)",
                 "produces": [
                     "application/json"
@@ -2362,14 +2781,12 @@ const docTemplate = `{
         "Onboarding_internal_delivery_dto.CreateEmployeeRequest": {
             "type": "object",
             "required": [
-                "full_name",
-                "mentor_id",
-                "phone",
-                "year_of_birth"
+                "ao_employee_id",
+                "mentor_id"
             ],
             "properties": {
-                "full_name": {
-                    "type": "string"
+                "ao_employee_id": {
+                    "type": "integer"
                 },
                 "mentor_id": {
                     "type": "integer"
@@ -2378,6 +2795,17 @@ const docTemplate = `{
                     "type": "string"
                 },
                 "year_of_birth": {
+                    "type": "integer"
+                }
+            }
+        },
+        "Onboarding_internal_delivery_dto.CreateHRRequest": {
+            "type": "object",
+            "required": [
+                "ao_employee_id"
+            ],
+            "properties": {
+                "ao_employee_id": {
                     "type": "integer"
                 }
             }
@@ -2402,10 +2830,10 @@ const docTemplate = `{
         "Onboarding_internal_delivery_dto.CreateMentorRequest": {
             "type": "object",
             "required": [
-                "user_id"
+                "ao_employee_id"
             ],
             "properties": {
-                "user_id": {
+                "ao_employee_id": {
                     "type": "integer"
                 }
             }
@@ -2475,14 +2903,12 @@ const docTemplate = `{
                     "type": "string"
                 },
                 "file_format": {
-                    "description": "\"link\", \"video\", \"document\", \"other\"",
                     "type": "string"
                 },
                 "file_name": {
                     "type": "string"
                 },
                 "file_path": {
-                    "description": "URL or path",
                     "type": "string"
                 },
                 "is_required": {
@@ -2519,6 +2945,12 @@ const docTemplate = `{
         "Onboarding_internal_delivery_dto.EmployeeResponse": {
             "type": "object",
             "properties": {
+                "ao_employee_id": {
+                    "type": "integer"
+                },
+                "email": {
+                    "type": "string"
+                },
                 "full_name": {
                     "type": "string"
                 },
@@ -2527,6 +2959,9 @@ const docTemplate = `{
                 },
                 "is_active": {
                     "type": "boolean"
+                },
+                "login": {
+                    "type": "string"
                 },
                 "mentor_full_name": {
                     "type": "string"
@@ -2555,6 +2990,26 @@ const docTemplate = `{
                     }
                 },
                 "text": {
+                    "type": "string"
+                }
+            }
+        },
+        "Onboarding_internal_delivery_dto.HRResponse": {
+            "type": "object",
+            "properties": {
+                "ao_employee_id": {
+                    "type": "integer"
+                },
+                "email": {
+                    "type": "string"
+                },
+                "full_name": {
+                    "type": "string"
+                },
+                "id": {
+                    "type": "integer"
+                },
+                "login": {
                     "type": "string"
                 }
             }
@@ -2588,6 +3043,44 @@ const docTemplate = `{
                 }
             }
         },
+        "Onboarding_internal_delivery_dto.MeResponse": {
+            "type": "object",
+            "properties": {
+                "ao_employee_id": {
+                    "type": "integer"
+                },
+                "ao_role": {
+                    "type": "string"
+                },
+                "email": {
+                    "type": "string"
+                },
+                "employee_id": {
+                    "type": "integer"
+                },
+                "full_name": {
+                    "type": "string"
+                },
+                "is_admin": {
+                    "type": "boolean"
+                },
+                "login": {
+                    "type": "string"
+                },
+                "mentor_id": {
+                    "type": "integer"
+                },
+                "onboarding_id": {
+                    "type": "integer"
+                },
+                "roles": {
+                    "type": "array",
+                    "items": {
+                        "type": "string"
+                    }
+                }
+            }
+        },
         "Onboarding_internal_delivery_dto.MentorAssessmentItemResponse": {
             "type": "object",
             "properties": {
@@ -2608,6 +3101,9 @@ const docTemplate = `{
         "Onboarding_internal_delivery_dto.MentorResponse": {
             "type": "object",
             "properties": {
+                "ao_employee_id": {
+                    "type": "integer"
+                },
                 "email": {
                     "type": "string"
                 },
@@ -2617,11 +3113,11 @@ const docTemplate = `{
                 "id": {
                     "type": "integer"
                 },
-                "phone": {
+                "login": {
                     "type": "string"
                 },
-                "user_id": {
-                    "type": "integer"
+                "phone": {
+                    "type": "string"
                 }
             }
         },
@@ -3224,6 +3720,9 @@ const docTemplate = `{
         "Onboarding_internal_delivery_dto.UserResponse": {
             "type": "object",
             "properties": {
+                "department": {
+                    "type": "string"
+                },
                 "email": {
                     "type": "string"
                 },
@@ -3237,6 +3736,9 @@ const docTemplate = `{
                     "type": "string"
                 },
                 "phone": {
+                    "type": "string"
+                },
+                "position": {
                     "type": "string"
                 }
             }
@@ -3322,13 +3824,21 @@ const docTemplate = `{
                 }
             }
         }
+    },
+    "securityDefinitions": {
+        "BearerAuth": {
+            "description": "Введите \"Bearer \u003caccessToken\u003e\" (токен из ActiveOne: POST /auth/login)",
+            "type": "apiKey",
+            "name": "Authorization",
+            "in": "header"
+        }
     }
 }`
 
 // SwaggerInfo holds exported Swagger Info so clients can modify it
 var SwaggerInfo = &swag.Spec{
 	Version:          "1.0",
-	Host:             "localhost:8082",
+	Host:             "",
 	BasePath:         "/",
 	Schemes:          []string{},
 	Title:            "Onboarding API",

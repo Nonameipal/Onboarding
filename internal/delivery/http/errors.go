@@ -19,7 +19,8 @@ func RespondWithError(c *gin.Context, err error) {
 		errors.Is(err, errs.ErrTrainingTemplateNotFound),
 		errors.Is(err, errs.ErrTaskNotFound),
 		errors.Is(err, errs.ErrAssessmentNotFound),
-		errors.Is(err, errs.ErrQuestionNotFound):
+		errors.Is(err, errs.ErrQuestionNotFound),
+		errors.Is(err, errs.ErrAOEmployeeNotFound):
 		c.JSON(http.StatusNotFound, gin.H{"error": err.Error()})
 	case errors.Is(err, errs.ErrInvalidInput),
 		errors.Is(err, errs.ErrInvalidDecision),
@@ -30,11 +31,18 @@ func RespondWithError(c *gin.Context, err error) {
 		c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
 	case errors.Is(err, errs.ErrOnboardingAlreadyStarted),
 		errors.Is(err, errs.ErrMentorAlreadyExists),
-		errors.Is(err, errs.ErrMentorHasActiveEmployees):
+		errors.Is(err, errs.ErrMentorHasActiveEmployees),
+		errors.Is(err, errs.ErrEmployeeAlreadyExists):
 		c.JSON(http.StatusConflict, gin.H{"error": err.Error()})
 	case errors.Is(err, errs.ErrEmployeeHasNoMentor),
 		errors.Is(err, errs.ErrOnboardingHasNoMentor):
 		c.JSON(http.StatusUnprocessableEntity, gin.H{"error": err.Error()})
+	case errors.Is(err, errs.ErrUnauthorized):
+		c.JSON(http.StatusUnauthorized, gin.H{"error": err.Error()})
+	case errors.Is(err, errs.ErrForbidden):
+		c.JSON(http.StatusForbidden, gin.H{"error": err.Error()})
+	case errors.Is(err, errs.ErrActiveOneUnavailable):
+		c.JSON(http.StatusBadGateway, gin.H{"error": err.Error()})
 	default:
 		c.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
 	}

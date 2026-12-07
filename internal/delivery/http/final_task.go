@@ -18,6 +18,7 @@ import (
 // @Failure 400 {object} map[string]string "Тест еще не доступен или некорректный ID"
 // @Failure 404 {object} map[string]string "Онбординг не найден"
 // @Failure 500 {object} map[string]string "Внутренняя ошибка сервера"
+// @Security BearerAuth
 // @Router /api/v1/onboardings/{id}/final-test [get]
 func (h *Handler) GetFinalTest(c *gin.Context) {
 	onboardingID, err := parseIDParam(c, "id")
@@ -45,6 +46,7 @@ func (h *Handler) GetFinalTest(c *gin.Context) {
 // @Failure 400 {object} map[string]string "Тест не доступен или некорректные данные"
 // @Failure 404 {object} map[string]string "Онбординг не найден"
 // @Failure 500 {object} map[string]string "Внутренняя ошибка сервера"
+// @Security BearerAuth
 // @Router /api/v1/onboardings/{id}/final-test/submit [post]
 func (h *Handler) SubmitFinalTest(c *gin.Context) {
 	onboardingID, err := parseIDParam(c, "id")
@@ -76,6 +78,7 @@ func (h *Handler) SubmitFinalTest(c *gin.Context) {
 // @Failure 400 {object} map[string]string
 // @Failure 404 {object} map[string]string
 // @Failure 500 {object} map[string]string
+// @Security BearerAuth
 // @Router /api/v1/onboardings/{id}/final-test/reset [post]
 func (h *Handler) ResetFinalTest(c *gin.Context) {
 	onboardingID, err := parseIDParam(c, "id")
@@ -101,6 +104,7 @@ func (h *Handler) ResetFinalTest(c *gin.Context) {
 // @Success 201 {object} dto.QuestionResponse
 // @Failure 400 {object} map[string]string
 // @Failure 500 {object} map[string]string
+// @Security BearerAuth
 // @Router /api/v1/final-test/questions [post]
 func (h *Handler) CreateQuestion(c *gin.Context) {
 	var req dto.CreateQuestionRequest
@@ -128,6 +132,7 @@ func (h *Handler) CreateQuestion(c *gin.Context) {
 // @Failure 400 {object} map[string]string
 // @Failure 404 {object} map[string]string
 // @Failure 500 {object} map[string]string
+// @Security BearerAuth
 // @Router /api/v1/final-test/questions/{id} [put]
 func (h *Handler) UpdateQuestion(c *gin.Context) {
 	id, err := parseIDParam(c, "id")
@@ -159,6 +164,7 @@ func (h *Handler) UpdateQuestion(c *gin.Context) {
 // @Failure 400 {object} map[string]string
 // @Failure 404 {object} map[string]string
 // @Failure 500 {object} map[string]string
+// @Security BearerAuth
 // @Router /api/v1/final-test/questions/{id} [delete]
 func (h *Handler) DeleteQuestion(c *gin.Context) {
 	id, err := parseIDParam(c, "id")

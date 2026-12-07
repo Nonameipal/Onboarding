@@ -21,6 +21,7 @@ import (
 // @Failure 400 {object} map[string]string "Некорректные входные данные"
 // @Failure 404 {object} map[string]string "Онбординг или куратор не найден"
 // @Failure 500 {object} map[string]string "Внутренняя ошибка сервера"
+// @Security BearerAuth
 // @Router /api/v1/onboardings/{id}/tasks [post]
 func (h *Handler) CreateTask(c *gin.Context) {
 	onboardingID, err := parseIDParam(c, "id")
@@ -52,6 +53,7 @@ func (h *Handler) CreateTask(c *gin.Context) {
 // @Failure 400 {object} map[string]string "Некорректный ID"
 // @Failure 404 {object} map[string]string "Онбординг не найден"
 // @Failure 500 {object} map[string]string "Внутренняя ошибка сервера"
+// @Security BearerAuth
 // @Router /api/v1/onboardings/{id}/tasks [get]
 func (h *Handler) GetTasks(c *gin.Context) {
 	onboardingID, err := parseIDParam(c, "id")
@@ -77,6 +79,7 @@ func (h *Handler) GetTasks(c *gin.Context) {
 // @Failure 400 {object} map[string]string "Некорректный ID"
 // @Failure 404 {object} map[string]string "Онбординг не найден"
 // @Failure 500 {object} map[string]string "Внутренняя ошибка сервера"
+// @Security BearerAuth
 // @Router /api/v1/onboardings/{id}/tasks/progress [get]
 func (h *Handler) GetTaskProgress(c *gin.Context) {
 	onboardingID, err := parseIDParam(c, "id")
@@ -104,6 +107,7 @@ func (h *Handler) GetTaskProgress(c *gin.Context) {
 // @Failure 400 {object} map[string]string "Некорректные входные данные"
 // @Failure 404 {object} map[string]string "Задача или куратор не найден"
 // @Failure 500 {object} map[string]string "Внутренняя ошибка сервера"
+// @Security BearerAuth
 // @Router /api/v1/tasks/{id} [put]
 func (h *Handler) UpdateTask(c *gin.Context) {
 	taskID, err := parseIDParam(c, "id")
@@ -135,6 +139,7 @@ func (h *Handler) UpdateTask(c *gin.Context) {
 // @Failure 400 {object} map[string]string "Некорректный ID"
 // @Failure 404 {object} map[string]string "Задача не найдена"
 // @Failure 500 {object} map[string]string "Внутренняя ошибка сервера"
+// @Security BearerAuth
 // @Router /api/v1/tasks/{id} [delete]
 func (h *Handler) DeleteTask(c *gin.Context) {
 	taskID, err := parseIDParam(c, "id")
@@ -164,6 +169,7 @@ func parseIDParam(c *gin.Context, name string) (uint, error) {
 // @Produce json
 // @Param id path int true "ID задачи"
 // @Success 200 {object} dto.TaskResponse
+// @Security BearerAuth
 // @Router /api/v1/tasks/{id} [get]
 func (h *Handler) GetTaskByID(c *gin.Context) {
 	taskID, err := parseIDParam(c, "id")

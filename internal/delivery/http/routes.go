@@ -2,89 +2,97 @@ package http
 
 import (
 	_ "Onboarding/docs"
+	"Onboarding/internal/domain"
 
 	"github.com/gin-gonic/gin"
 	swaggerFiles "github.com/swaggo/files"
 	ginSwagger "github.com/swaggo/gin-swagger"
 )
 
+const (
+	admin    = domain.RoleAdmin
+	mentor   = domain.RoleMentor
+	newcomer = domain.RoleNewcomer
+)
+
 func (h *Handler) InitRoutes() *gin.Engine {
 	router := gin.Default()
+	router.Use(CorsMiddleware())
 
-	// Swagger API docs
 	router.GET("/swagger/*any", ginSwagger.WrapHandler(swaggerFiles.Handler))
-
-	// System health & ping
 	router.GET("/ping", h.Ping)
 	router.GET("/health", h.Health)
-
-	// Static web UI
 	router.Static("/static", "./web")
 	router.StaticFile("/", "./web/index.html")
 	router.StaticFile("/onboarding", "./web/index.html")
-
 	api := router.Group("/api/v1")
+	api.Use(h.RequireAuth())
+
+	api.GET("/me", h.Me)
+
+	adm := api.Group("", h.RequireAdmin())
 	{
-		// Users search for mentor selection
-		api.GET("/users", h.SearchUsers)
+		adm.GET("/users", h.SearchUsers)
 
-		// Mentors CRUD
-		api.GET("/mentors", h.GetMentors)
-		api.POST("/mentors", h.CreateMentor)
-		api.GET("/mentors/:id", h.GetMentorByID)
-		api.PUT("/mentors/:id", h.UpdateMentor)
-		api.DELETE("/mentors/:id", h.DeleteMentor)
-		api.POST("/mentors/:id/restore", h.RestoreMentor)
+		adm.GET("/mentors", h.GetMentors)
+		adm.POST("/mentors", h.CreateMentor)
+		adm.GET("/mentors/:id", h.GetMentorByID)
+		adm.PUT("/mentors/:id", h.UpdateMentor)
+		adm.DELETE("/mentors/:id", h.DeleteMentor)
+		adm.POST("/mentors/:id/restore", h.RestoreMentor)
 
-		// Employees CRUD
-		api.GET("/employees", h.GetEmployees)
-		api.POST("/employees", h.CreateEmployee)
-		api.GET("/employees/:id", h.GetEmployeeByID)
-		api.PUT("/employees/:id", h.UpdateEmployee)
-		api.DELETE("/employees/:id", h.DeleteEmployee)
-		api.POST("/employees/:id/restore", h.RestoreEmployee)
+		adm.GET("/employees", h.GetEmployees)
+		adm.POST("/employees", h.CreateEmployee)
+		adm.GET("/employees/:id", h.GetEmployeeByID)
+		adm.PUT("/employees/:id", h.UpdateEmployee)
+		adm.DELETE("/employees/:id", h.DeleteEmployee)
+		adm.POST("/employees/:id/restore", h.RestoreEmployee)
 
-		api.POST("/onboardings/start", h.StartOnboarding)
-		api.GET("/onboardings/cards", h.GetOnboardingCards)
-		api.POST("/onboardings/:id/tasks", h.CreateTask)
-		api.GET("/onboardings/:id/tasks", h.GetTasks)
-		api.GET("/onboardings/:id/tasks/progress", h.GetTaskProgress)
-		api.PUT("/tasks/:id", h.UpdateTask)
-		api.GET("/tasks/:id", h.GetTaskByID)
-		api.DELETE("/tasks/:id", h.DeleteTask)
-		api.POST("/onboardings/:id/manager-assessment", h.CreateManagerAssessment)
-		api.GET("/onboardings/:id/manager-assessment", h.GetManagerAssessment)
-		api.GET("/onboardings/:id", h.GetOnboardingDetails)
-		api.PATCH("/onboardings/:id", h.UpdateOnboarding)
-		api.DELETE("/onboardings/:id", h.DeleteOnboarding)
+		adm.POST("/onboardings/start", h.StartOnboarding)
 
-		api.GET("/onboardings/:id/final-test", h.GetFinalTest)
-		api.POST("/onboardings/:id/final-test/submit", h.SubmitFinalTest)
+		adm.GET("/welcome/materials", h.ListWelcomeContents)
+		adm.POST("/welcome/materials", h.CreateWelcomeContent)
+		adm.PUT("/welcome/materials/:id", h.UpdateWelcomeContent)
+		adm.DELETE("/welcome/materials/:id", h.DeleteWelcomeContent)
 
-		// Welcome section & interactive topics
-		api.GET("/onboardings/:id/welcome", h.GetWelcomeSection)
-		api.PATCH("/onboardings/:id/welcome/:content_id/toggle", h.ToggleWelcomeProgress)
-		api.GET("/welcome/materials", h.ListWelcomeContents)
-		api.POST("/welcome/materials", h.CreateWelcomeContent)
-		api.PUT("/welcome/materials/:id", h.UpdateWelcomeContent)
-		api.DELETE("/welcome/materials/:id", h.DeleteWelcomeContent)
+		adm.GET("/trainings", h.ListTrainingTemplates)
+		adm.PUT("/trainings/:id", h.UpdateTrainingTemplate)
+		adm.DELETE("/trainings/:id", h.DeleteTrainingTemplate)
 
-		// Training section & interactive materials
-		api.GET("/onboardings/:id/trainings", h.GetTrainingSection)
-		api.PATCH("/onboardings/:id/trainings/:template_id/toggle", h.ToggleTrainingProgress)
-		api.POST("/onboardings/:id/trainings", h.AddTrainingMaterial)
-		api.GET("/trainings", h.ListTrainingTemplates)
-		api.PUT("/trainings/:id", h.UpdateTrainingTemplate)
-		api.DELETE("/trainings/:id", h.DeleteTrainingTemplate)
-
-		// Final test reset
-		api.POST("/onboardings/:id/final-test/reset", h.ResetFinalTest)
-
-		// CRUD for final test questions
-		api.POST("/final-test/questions", h.CreateQuestion)
-		api.PUT("/final-test/questions/:id", h.UpdateQuestion)
-		api.DELETE("/final-test/questions/:id", h.DeleteQuestion)
+		adm.POST("/final-test/questions", h.CreateQuestion)
+		adm.PUT("/final-test/questions/:id", h.UpdateQuestion)
+		adm.DELETE("/final-test/questions/:id", h.DeleteQuestion)
 	}
+	api.GET("/onboardings/cards", h.RequireAnyRole(admin, mentor), h.GetOnboardingCards)
+	all := h.RequireOnboardingAccess("id", admin, mentor, newcomer)
+	adminOrMentor := h.RequireOnboardingAccess("id", admin, mentor)
+	adminOrNewcomer := h.RequireOnboardingAccess("id", admin, newcomer)
+	adminOnly := h.RequireOnboardingAccess("id", admin)
+
+	api.GET("/onboardings/:id", all, h.GetOnboardingDetails)
+	api.PATCH("/onboardings/:id", adminOnly, h.UpdateOnboarding)
+	api.DELETE("/onboardings/:id", adminOnly, h.DeleteOnboarding)
+
+	api.GET("/onboardings/:id/tasks", all, h.GetTasks)
+	api.GET("/onboardings/:id/tasks/progress", all, h.GetTaskProgress)
+	api.POST("/onboardings/:id/tasks", adminOrMentor, h.CreateTask)
+
+	api.GET("/onboardings/:id/manager-assessment", all, h.GetManagerAssessment)
+	api.POST("/onboardings/:id/manager-assessment", adminOrMentor, h.CreateManagerAssessment)
+
+	api.GET("/onboardings/:id/welcome", all, h.GetWelcomeSection)
+	api.PATCH("/onboardings/:id/welcome/:content_id/toggle", adminOrNewcomer, h.ToggleWelcomeProgress)
+
+	api.GET("/onboardings/:id/trainings", all, h.GetTrainingSection)
+	api.PATCH("/onboardings/:id/trainings/:template_id/toggle", adminOrNewcomer, h.ToggleTrainingProgress)
+	api.POST("/onboardings/:id/trainings", adminOnly, h.AddTrainingMaterial)
+
+	api.GET("/onboardings/:id/final-test", adminOrNewcomer, h.GetFinalTest)
+	api.POST("/onboardings/:id/final-test/submit", adminOrNewcomer, h.SubmitFinalTest)
+	api.POST("/onboardings/:id/final-test/reset", adminOnly, h.ResetFinalTest)
+	api.GET("/tasks/:id", h.RequireTaskAccess("id", admin, mentor, newcomer), h.GetTaskByID)
+	api.PUT("/tasks/:id", h.RequireTaskAccess("id", admin, mentor), h.UpdateTask)
+	api.DELETE("/tasks/:id", h.RequireTaskAccess("id", admin, mentor), h.DeleteTask)
 
 	return router
 }

@@ -2,7 +2,7 @@ package service
 
 import (
 	"context"
-	"strconv"
+	"errors"
 	"strings"
 
 	"Onboarding/internal/delivery/dto"
@@ -11,7 +11,7 @@ import (
 )
 
 func (s *onboardingService) SearchUsers(ctx context.Context, query string) ([]dto.UserResponse, error) {
-	users, err := s.userRepo.Search(ctx, query, 20)
+	users, err := s.directory.Search(ctx, query, 20)
 	if err != nil {
 		return nil, err
 	}
@@ -19,11 +19,13 @@ func (s *onboardingService) SearchUsers(ctx context.Context, query string) ([]dt
 	result := make([]dto.UserResponse, 0, len(users))
 	for _, u := range users {
 		result = append(result, dto.UserResponse{
-			ID:       u.ID,
-			Login:    u.GetLogin(),
-			FullName: u.GetFullName(),
-			Email:    u.Email,
-			Phone:    u.Phone,
+			ID:         u.ID,
+			Login:      u.Login,
+			FullName:   u.FullName,
+			Email:      u.Email,
+			Phone:      u.Phone,
+			Position:   u.Position,
+			Department: u.Department,
 		})
 	}
 	return result, nil
@@ -55,47 +57,50 @@ func (s *onboardingService) GetMentorByID(ctx context.Context, id uint) (*dto.Me
 }
 
 func (s *onboardingService) CreateMentor(ctx context.Context, req dto.CreateMentorRequest) (*dto.MentorResponse, error) {
-	if req.UserID == 0 {
+	if req.AOEmployeeID <= 0 {
 		return nil, errs.ErrInvalidInput
 	}
 
-	user, err := s.userRepo.GetByID(ctx, req.UserID)
+	aoEmployee, err := s.directory.GetEmployee(ctx, req.AOEmployeeID)
 	if err != nil {
-		return nil, errs.ErrNotFound
-	}
-
-	extID := strconv.FormatUint(uint64(req.UserID), 10)
-
-	// 2. Проверяем, не назначен ли он уже ментором (включая удаленных)
-	existing, err := s.mentorRepo.GetByExternalID(ctx, extID)
-	if err == nil && existing != nil {
-		if existing.DeletedAt != nil {
-
-			existing.DeletedAt = nil
-			if err := s.mentorRepo.Update(ctx, existing); err != nil {
-				return nil, err
-			}
-			resp := toMentorResponse(existing)
-			return &resp, nil
-		}
-
-		return nil, errs.ErrMentorAlreadyExists
-	}
-
-	mentor := domain.Mentor{
-		UserID:     &req.UserID,
-		ExternalID: extID,
-		FullName:   user.GetFullName(),
-		Email:      user.Email,
-		Phone:      user.Phone,
-	}
-
-	if err := s.mentorRepo.Create(ctx, &mentor); err != nil {
 		return nil, err
 	}
 
+	// Если сотрудник уже был наставником и его удалили — восстанавливаем запись.
+	existing, err := s.mentorRepo.GetByAOEmployeeID(ctx, req.AOEmployeeID)
+	if err != nil && !errors.Is(err, errs.ErrMentorNotFound) {
+		return nil, err
+	}
+	if existing != nil {
+		if existing.DeletedAt == nil {
+			return nil, errs.ErrMentorAlreadyExists
+		}
+		existing.DeletedAt = nil
+		applyDirectoryToMentor(existing, aoEmployee)
+		if err := s.mentorRepo.Update(ctx, existing); err != nil {
+			return nil, err
+		}
+		s.grantRole(ctx, existing.AOEmployeeID, domain.ServiceRoleMentor)
+		resp := toMentorResponse(existing)
+		return &resp, nil
+	}
+
+	mentor := domain.Mentor{AOEmployeeID: aoEmployee.ID}
+	applyDirectoryToMentor(&mentor, aoEmployee)
+	if err := s.mentorRepo.Create(ctx, &mentor); err != nil {
+		return nil, err
+	}
+	s.grantRole(ctx, mentor.AOEmployeeID, domain.ServiceRoleMentor)
+
 	resp := toMentorResponse(&mentor)
 	return &resp, nil
+}
+
+func applyDirectoryToMentor(m *domain.Mentor, e *domain.DirectoryEmployee) {
+	m.Login = e.Login
+	m.FullName = e.FullName
+	m.Email = e.Email
+	m.Phone = e.Phone
 }
 
 func (s *onboardingService) UpdateMentor(ctx context.Context, id uint, req dto.UpdateMentorRequest) (*dto.MentorResponse, error) {
@@ -139,25 +144,25 @@ func (s *onboardingService) DeleteMentor(ctx context.Context, id uint) error {
 		return errs.ErrMentorHasActiveEmployees
 	}
 
-	return s.mentorRepo.Delete(ctx, id)
+	mentor, err := s.mentorRepo.GetByID(ctx, id)
+	if err != nil {
+		return err
+	}
+	if err := s.mentorRepo.Delete(ctx, id); err != nil {
+		return err
+	}
+	s.revokeRole(ctx, mentor.AOEmployeeID, domain.ServiceRoleMentor)
+	return nil
 }
 
 func toMentorResponse(m *domain.Mentor) dto.MentorResponse {
-	var userID uint
-	if m.UserID != nil {
-		userID = *m.UserID
-	} else if m.ExternalID != "" {
-		if val, err := strconv.ParseUint(m.ExternalID, 10, 64); err == nil {
-			userID = uint(val)
-		}
-	}
-
 	return dto.MentorResponse{
-		ID:       m.ID,
-		UserID:   userID,
-		FullName: m.FullName,
-		Email:    m.Email,
-		Phone:    m.Phone,
+		ID:           m.ID,
+		AOEmployeeID: m.AOEmployeeID,
+		Login:        m.Login,
+		FullName:     m.FullName,
+		Email:        m.Email,
+		Phone:        m.Phone,
 	}
 }
 
@@ -165,5 +170,11 @@ func (s *onboardingService) RestoreMentor(ctx context.Context, id uint) error {
 	if id == 0 {
 		return errs.ErrInvalidInput
 	}
-	return s.mentorRepo.Restore(ctx, id)
+	if err := s.mentorRepo.Restore(ctx, id); err != nil {
+		return err
+	}
+	if mentor, err := s.mentorRepo.GetByID(ctx, id); err == nil {
+		s.grantRole(ctx, mentor.AOEmployeeID, domain.ServiceRoleMentor)
+	}
+	return nil
 }

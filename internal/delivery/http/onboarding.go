@@ -22,6 +22,7 @@ import (
 // @Failure 409 {object} map[string]string "Онбординг уже запущен для этого сотрудника"
 // @Failure 422 {object} map[string]string "За сотрудником не закреплен наставник"
 // @Failure 500 {object} map[string]string "Внутренняя ошибка сервера"
+// @Security BearerAuth
 // @Router /api/v1/onboardings/start [post]
 func (h *Handler) StartOnboarding(c *gin.Context) {
 	var req dto.StartOnboardingRequest
@@ -52,6 +53,7 @@ func (h *Handler) StartOnboarding(c *gin.Context) {
 // @Produce json
 // @Success 200 {array} dto.OnboardingCardResponse "Список карточек онбординга"
 // @Failure 500 {object} map[string]string "Внутренняя ошибка сервера"
+// @Security BearerAuth
 // @Router /api/v1/onboardings/cards [get]
 func (h *Handler) GetOnboardingCards(c *gin.Context) {
 	status := c.Query("status")
@@ -62,6 +64,11 @@ func (h *Handler) GetOnboardingCards(c *gin.Context) {
 			val := uint(parsedID)
 			mentorIDPtr = &val
 		}
+	}
+
+	// Наставник (не HR) видит только своих подопечных
+	if actor := currentActor(c); !actor.IsAdmin() {
+		mentorIDPtr = actor.MentorID
 	}
 
 	cards, err := h.onboardingService.GetOnboardingCards(c.Request.Context(), status, mentorIDPtr, search)
@@ -81,6 +88,7 @@ func (h *Handler) GetOnboardingCards(c *gin.Context) {
 // @Failure 400 {object} map[string]string "Некорректный ID"
 // @Failure 404 {object} map[string]string "Запись онбординга не найдена"
 // @Failure 500 {object} map[string]string "Внутренняя ошибка сервера"
+// @Security BearerAuth
 // @Router /api/v1/onboardings/{id} [get]
 func (h *Handler) GetOnboardingDetails(c *gin.Context) {
 	id, err := parseIDParam(c, "id")
@@ -104,6 +112,7 @@ func (h *Handler) GetOnboardingDetails(c *gin.Context) {
 // @Param id path int true "ID онбординга"
 // @Param body body dto.UpdateOnboardingRequest true "Новые данные"
 // @Success 200 {object} dto.OnboardingDetailsResponse
+// @Security BearerAuth
 // @Router /api/v1/onboardings/{id} [patch]
 func (h *Handler) UpdateOnboarding(c *gin.Context) {
 	id, err := parseIDParam(c, "id")
@@ -122,6 +131,7 @@ func (h *Handler) UpdateOnboarding(c *gin.Context) {
 // @Produce json
 // @Param id path int true "ID онбординга"
 // @Success 204 "Онбординг отменен (мягкое удаление)"
+// @Security BearerAuth
 // @Router /api/v1/onboardings/{id} [delete]
 func (h *Handler) DeleteOnboarding(c *gin.Context) {
 	id, err := parseIDParam(c, "id")

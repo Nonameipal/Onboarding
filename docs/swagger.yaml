@@ -2,8 +2,8 @@ basePath: /
 definitions:
   Onboarding_internal_delivery_dto.CreateEmployeeRequest:
     properties:
-      full_name:
-        type: string
+      ao_employee_id:
+        type: integer
       mentor_id:
         type: integer
       phone:
@@ -11,10 +11,15 @@ definitions:
       year_of_birth:
         type: integer
     required:
-    - full_name
+    - ao_employee_id
     - mentor_id
-    - phone
-    - year_of_birth
+    type: object
+  Onboarding_internal_delivery_dto.CreateHRRequest:
+    properties:
+      ao_employee_id:
+        type: integer
+    required:
+    - ao_employee_id
     type: object
   Onboarding_internal_delivery_dto.CreateManagerAssessmentRequest:
     properties:
@@ -29,10 +34,10 @@ definitions:
     type: object
   Onboarding_internal_delivery_dto.CreateMentorRequest:
     properties:
-      user_id:
+      ao_employee_id:
         type: integer
     required:
-    - user_id
+    - ao_employee_id
     type: object
   Onboarding_internal_delivery_dto.CreateOptionInput:
     properties:
@@ -75,12 +80,10 @@ definitions:
       description:
         type: string
       file_format:
-        description: '"link", "video", "document", "other"'
         type: string
       file_name:
         type: string
       file_path:
-        description: URL or path
         type: string
       is_required:
         type: boolean
@@ -106,12 +109,18 @@ definitions:
     type: object
   Onboarding_internal_delivery_dto.EmployeeResponse:
     properties:
+      ao_employee_id:
+        type: integer
+      email:
+        type: string
       full_name:
         type: string
       id:
         type: integer
       is_active:
         type: boolean
+      login:
+        type: string
       mentor_full_name:
         type: string
       mentor_id:
@@ -130,6 +139,19 @@ definitions:
           $ref: '#/definitions/Onboarding_internal_delivery_dto.TestOptionItem'
         type: array
       text:
+        type: string
+    type: object
+  Onboarding_internal_delivery_dto.HRResponse:
+    properties:
+      ao_employee_id:
+        type: integer
+      email:
+        type: string
+      full_name:
+        type: string
+      id:
+        type: integer
+      login:
         type: string
     type: object
   Onboarding_internal_delivery_dto.ManagerAssessmentResponse:
@@ -151,6 +173,31 @@ definitions:
       onboarding_id:
         type: integer
     type: object
+  Onboarding_internal_delivery_dto.MeResponse:
+    properties:
+      ao_employee_id:
+        type: integer
+      ao_role:
+        type: string
+      email:
+        type: string
+      employee_id:
+        type: integer
+      full_name:
+        type: string
+      is_admin:
+        type: boolean
+      login:
+        type: string
+      mentor_id:
+        type: integer
+      onboarding_id:
+        type: integer
+      roles:
+        items:
+          type: string
+        type: array
+    type: object
   Onboarding_internal_delivery_dto.MentorAssessmentItemResponse:
     properties:
       assessment_date:
@@ -164,16 +211,18 @@ definitions:
     type: object
   Onboarding_internal_delivery_dto.MentorResponse:
     properties:
+      ao_employee_id:
+        type: integer
       email:
         type: string
       full_name:
         type: string
       id:
         type: integer
+      login:
+        type: string
       phone:
         type: string
-      user_id:
-        type: integer
     type: object
   Onboarding_internal_delivery_dto.OnboardingCardResponse:
     properties:
@@ -566,6 +615,8 @@ definitions:
     type: object
   Onboarding_internal_delivery_dto.UserResponse:
     properties:
+      department:
+        type: string
       email:
         type: string
       full_name:
@@ -575,6 +626,8 @@ definitions:
       login:
         type: string
       phone:
+        type: string
+      position:
         type: string
     type: object
   Onboarding_internal_delivery_dto.WelcomeContentResponse:
@@ -655,15 +708,18 @@ paths:
             additionalProperties:
               type: string
             type: object
+      security:
+      - BearerAuth: []
       summary: Получить список новичков
       tags:
       - Employees
     post:
       consumes:
       - application/json
-      description: Создает запись нового сотрудника и привязывает выбранного наставника
+      description: Добавляет сотрудника ActiveOne (ao_employee_id из GET /api/v1/users)
+        как новичка и привязывает наставника. ФИО, email и телефон берутся из ActiveOne.
       parameters:
-      - description: Данные новичка и ID ментора
+      - description: ID сотрудника ActiveOne и ID наставника
         in: body
         name: body
         required: true
@@ -694,6 +750,8 @@ paths:
             additionalProperties:
               type: string
             type: object
+      security:
+      - BearerAuth: []
       summary: Добавить новичка
       tags:
       - Employees
@@ -729,6 +787,8 @@ paths:
             additionalProperties:
               type: string
             type: object
+      security:
+      - BearerAuth: []
       summary: Удалить новичка
       tags:
       - Employees
@@ -765,6 +825,8 @@ paths:
             additionalProperties:
               type: string
             type: object
+      security:
+      - BearerAuth: []
       summary: Получить данные новичка
       tags:
       - Employees
@@ -809,12 +871,16 @@ paths:
             additionalProperties:
               type: string
             type: object
+      security:
+      - BearerAuth: []
       summary: Редактировать данные новичка
       tags:
       - Employees
   /api/v1/employees/{id}/restore:
     post:
       responses: {}
+      security:
+      - BearerAuth: []
       summary: Восстановить новичка
       tags:
       - Employees
@@ -849,6 +915,8 @@ paths:
             additionalProperties:
               type: string
             type: object
+      security:
+      - BearerAuth: []
       summary: Создать вопрос для финального теста
       tags:
       - FinalTest
@@ -884,6 +952,8 @@ paths:
             additionalProperties:
               type: string
             type: object
+      security:
+      - BearerAuth: []
       summary: Удалить вопрос финального теста
       tags:
       - FinalTest
@@ -928,9 +998,139 @@ paths:
             additionalProperties:
               type: string
             type: object
+      security:
+      - BearerAuth: []
       summary: Обновить вопрос финального теста
       tags:
       - FinalTest
+  /api/v1/hrs:
+    get:
+      description: 'HR — администраторы Онбординга. Доступно: super_admin ActiveOne.'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            items:
+              $ref: '#/definitions/Onboarding_internal_delivery_dto.HRResponse'
+            type: array
+        "403":
+          description: Недостаточно прав
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      security:
+      - BearerAuth: []
+      summary: Список HR
+      tags:
+      - HR
+    post:
+      consumes:
+      - application/json
+      description: 'Делает сотрудника ActiveOne администратором Онбординга. Доступно:
+        super_admin ActiveOne.'
+      parameters:
+      - description: ID сотрудника ActiveOne
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/Onboarding_internal_delivery_dto.CreateHRRequest'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Created
+          schema:
+            $ref: '#/definitions/Onboarding_internal_delivery_dto.HRResponse'
+        "400":
+          description: Bad Request
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "403":
+          description: Forbidden
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "404":
+          description: Сотрудник не найден в ActiveOne
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "409":
+          description: Уже HR
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      security:
+      - BearerAuth: []
+      summary: Назначить HR
+      tags:
+      - HR
+  /api/v1/hrs/{id}:
+    delete:
+      description: 'Доступно: super_admin ActiveOne.'
+      parameters:
+      - description: ID записи HR
+        in: path
+        name: id
+        required: true
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "403":
+          description: Forbidden
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "404":
+          description: Not Found
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      security:
+      - BearerAuth: []
+      summary: Снять HR
+      tags:
+      - HR
+  /api/v1/me:
+    get:
+      description: 'Текущий сотрудник из токена ActiveOne и его роли в Онбординге
+        (admin, mentor, newcomer). Токен получается в ActiveOne: POST /auth/login.'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/Onboarding_internal_delivery_dto.MeResponse'
+        "401":
+          description: Нет токена или токен недействителен
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      security:
+      - BearerAuth: []
+      summary: Мой профиль
+      tags:
+      - Auth
   /api/v1/mentors:
     get:
       description: Возвращает список всех наставников
@@ -949,16 +1149,18 @@ paths:
             additionalProperties:
               type: string
             type: object
+      security:
+      - BearerAuth: []
       summary: Список доступных наставников
       tags:
       - Mentors
     post:
       consumes:
       - application/json
-      description: Назначает существующего пользователя системы наставником по его
-        ID из таблицы users
+      description: Назначает сотрудника ActiveOne наставником. ao_employee_id — поле
+        id из GET /api/v1/users
       parameters:
-      - description: 'ID пользователя {user_id: 1}'
+      - description: 'ID сотрудника ActiveOne {ao_employee_id: 1}'
         in: body
         name: body
         required: true
@@ -978,7 +1180,7 @@ paths:
               type: string
             type: object
         "404":
-          description: Пользователь не найден
+          description: Сотрудник не найден в ActiveOne
           schema:
             additionalProperties:
               type: string
@@ -995,6 +1197,8 @@ paths:
             additionalProperties:
               type: string
             type: object
+      security:
+      - BearerAuth: []
       summary: Создать наставника
       tags:
       - Mentors
@@ -1030,6 +1234,8 @@ paths:
             additionalProperties:
               type: string
             type: object
+      security:
+      - BearerAuth: []
       summary: Удалить наставника
       tags:
       - Mentors
@@ -1066,6 +1272,8 @@ paths:
             additionalProperties:
               type: string
             type: object
+      security:
+      - BearerAuth: []
       summary: Получить данные наставника
       tags:
       - Mentors
@@ -1110,12 +1318,16 @@ paths:
             additionalProperties:
               type: string
             type: object
+      security:
+      - BearerAuth: []
       summary: Редактировать данные наставника
       tags:
       - Mentors
   /api/v1/mentors/{id}/restore:
     post:
       responses: {}
+      security:
+      - BearerAuth: []
       summary: Восстановить наставника
       tags:
       - Mentors
@@ -1132,6 +1344,8 @@ paths:
       responses:
         "204":
           description: Онбординг отменен (мягкое удаление)
+      security:
+      - BearerAuth: []
       summary: Отменить/Архивировать онбординг
       tags:
       - Onboarding
@@ -1169,6 +1383,8 @@ paths:
             additionalProperties:
               type: string
             type: object
+      security:
+      - BearerAuth: []
       summary: Детальная информация по карточке онбординга
       tags:
       - Onboarding
@@ -1194,6 +1410,8 @@ paths:
           description: OK
           schema:
             $ref: '#/definitions/Onboarding_internal_delivery_dto.OnboardingDetailsResponse'
+      security:
+      - BearerAuth: []
       summary: Редактировать онбординг
       tags:
       - Onboarding
@@ -1234,6 +1452,8 @@ paths:
             additionalProperties:
               type: string
             type: object
+      security:
+      - BearerAuth: []
       summary: Получить вопросы финального тестирования новичка
       tags:
       - Onboarding
@@ -1272,6 +1492,8 @@ paths:
             additionalProperties:
               type: string
             type: object
+      security:
+      - BearerAuth: []
       summary: Сбросить финальный тест на пересдачу
       tags:
       - Onboarding
@@ -1318,6 +1540,8 @@ paths:
             additionalProperties:
               type: string
             type: object
+      security:
+      - BearerAuth: []
       summary: Отправить ответы на финальный тест
       tags:
       - Onboarding
@@ -1356,6 +1580,8 @@ paths:
             additionalProperties:
               type: string
             type: object
+      security:
+      - BearerAuth: []
       summary: Получить оценку руководителя
       tags:
       - Manager Assessment
@@ -1408,6 +1634,8 @@ paths:
             additionalProperties:
               type: string
             type: object
+      security:
+      - BearerAuth: []
       summary: Оценка руководителя
       tags:
       - Manager Assessment
@@ -1447,6 +1675,8 @@ paths:
             additionalProperties:
               type: string
             type: object
+      security:
+      - BearerAuth: []
       summary: Список задач онбординга
       tags:
       - Tasks
@@ -1492,6 +1722,8 @@ paths:
             additionalProperties:
               type: string
             type: object
+      security:
+      - BearerAuth: []
       summary: Создать задачу онбординга
       tags:
       - Tasks
@@ -1529,6 +1761,8 @@ paths:
             additionalProperties:
               type: string
             type: object
+      security:
+      - BearerAuth: []
       summary: Прогресс выполнения задач
       tags:
       - Tasks
@@ -1566,6 +1800,8 @@ paths:
             additionalProperties:
               type: string
             type: object
+      security:
+      - BearerAuth: []
       summary: Получить обучающие материалы карточки Тренинги
       tags:
       - Trainings
@@ -1611,6 +1847,8 @@ paths:
             additionalProperties:
               type: string
             type: object
+      security:
+      - BearerAuth: []
       summary: Добавить обучающий материал к онбордингу
       tags:
       - Trainings
@@ -1654,6 +1892,8 @@ paths:
             additionalProperties:
               type: string
             type: object
+      security:
+      - BearerAuth: []
       summary: Переключить статус прохождения тренинга (чекбокс)
       tags:
       - Trainings
@@ -1692,6 +1932,8 @@ paths:
             additionalProperties:
               type: string
             type: object
+      security:
+      - BearerAuth: []
       summary: Получить информацию и материалы блока Welcome
       tags:
       - Welcome
@@ -1735,6 +1977,8 @@ paths:
             additionalProperties:
               type: string
             type: object
+      security:
+      - BearerAuth: []
       summary: Переключить статус прохождения темы Welcome (чекбокс)
       tags:
       - Welcome
@@ -1757,6 +2001,8 @@ paths:
             additionalProperties:
               type: string
             type: object
+      security:
+      - BearerAuth: []
       summary: Карточки онбординга
       tags:
       - Onboarding
@@ -1809,6 +2055,8 @@ paths:
             additionalProperties:
               type: string
             type: object
+      security:
+      - BearerAuth: []
       summary: Начать процесс онбординга
       tags:
       - Onboarding
@@ -1844,6 +2092,8 @@ paths:
             additionalProperties:
               type: string
             type: object
+      security:
+      - BearerAuth: []
       summary: Удалить задачу
       tags:
       - Tasks
@@ -1861,6 +2111,8 @@ paths:
           description: OK
           schema:
             $ref: '#/definitions/Onboarding_internal_delivery_dto.TaskResponse'
+      security:
+      - BearerAuth: []
       summary: Получить задачу по ID
       tags:
       - Tasks
@@ -1906,6 +2158,8 @@ paths:
             additionalProperties:
               type: string
             type: object
+      security:
+      - BearerAuth: []
       summary: Редактировать задачу
       tags:
       - Tasks
@@ -1927,6 +2181,8 @@ paths:
             additionalProperties:
               type: string
             type: object
+      security:
+      - BearerAuth: []
       summary: Получить список всех шаблонов тренингов
       tags:
       - Trainings
@@ -1962,6 +2218,8 @@ paths:
             additionalProperties:
               type: string
             type: object
+      security:
+      - BearerAuth: []
       summary: Удалить тренинг (мягкое удаление)
       tags:
       - Trainings
@@ -2006,14 +2264,16 @@ paths:
             additionalProperties:
               type: string
             type: object
+      security:
+      - BearerAuth: []
       summary: Редактировать тренинг (шаблон)
       tags:
       - Trainings
   /api/v1/users:
     get:
-      description: 'Поиск пользователей по логину: при вводе символов логина возвращает
-        список подходящих пользователей для выпадающего списка, чтобы выбрать нужного
-        и получить его user_id для создания наставника'
+      description: 'Ищет активных сотрудников ActiveOne по логину, ФИО, email или
+        телефону. Поле id из ответа передаётся как ao_employee_id при создании наставника,
+        новичка или HR. Доступно: HR.'
       parameters:
       - description: Логин или подстрока логина для поиска (как в Google)
         in: query
@@ -2038,7 +2298,9 @@ paths:
             additionalProperties:
               type: string
             type: object
-      summary: Живой поиск пользователей по логину (autocomplete как в Google)
+      security:
+      - BearerAuth: []
+      summary: Поиск сотрудников ActiveOne (autocomplete)
       tags:
       - Users
   /api/v1/welcome/materials:
@@ -2060,6 +2322,8 @@ paths:
             additionalProperties:
               type: string
             type: object
+      security:
+      - BearerAuth: []
       summary: Получить список всех материалов Welcome
       tags:
       - Welcome
@@ -2093,6 +2357,8 @@ paths:
             additionalProperties:
               type: string
             type: object
+      security:
+      - BearerAuth: []
       summary: Добавить тему в блок Welcome
       tags:
       - Welcome
@@ -2128,6 +2394,8 @@ paths:
             additionalProperties:
               type: string
             type: object
+      security:
+      - BearerAuth: []
       summary: Удалить материал Welcome (мягкое удаление)
       tags:
       - Welcome
@@ -2172,6 +2440,8 @@ paths:
             additionalProperties:
               type: string
             type: object
+      security:
+      - BearerAuth: []
       summary: Редактировать материал Welcome
       tags:
       - Welcome
@@ -2205,4 +2475,10 @@ paths:
       summary: Проверка доступности сервиса (Ping)
       tags:
       - System
+securityDefinitions:
+  BearerAuth:
+    description: 'Введите "Bearer <accessToken>" (токен из ActiveOne: POST /auth/login)'
+    in: header
+    name: Authorization
+    type: apiKey
 swagger: "2.0"

@@ -34,12 +34,20 @@ func Load() error {
 	if err != nil {
 		return err
 	}
+	jwksURL, err := envRequired("AUTH_JWKS_URL")
+	if err != nil {
+		return err
+	}
+	activeOneURL, err := envRequired("ACTIVEONE_URL")
+	if err != nil {
+		return err
+	}
 
 	AppSettings = Configs{
 		AppParams: AppParams{
 			ServerURL:  envString("SERVER_URL", "localhost"),
-			ServerName: envString("SERVER_NAME", "GlobalServer"),
-			PortRun:    envString("SERVER_PORT", "8081"),
+			ServerName: envString("SERVER_NAME", "Onboarding"),
+			PortRun:    envString("SERVER_PORT", "8082"),
 			GinMode:    envString("GIN_MODE", "debug"),
 		},
 		PostgresParams: PostgresParams{
@@ -47,10 +55,15 @@ func Load() error {
 			Port:     envString("POSTGRES_PORT", "5432"),
 			User:     postgresUser,
 			Password: postgresPassword,
-			Database: envString("POSTGRES_DATABASE", "data_hub"),
+			Database: envString("POSTGRES_DATABASE", "onboarding"),
+			SSLMode:  envString("POSTGRES_SSLMODE", "disable"),
 		},
-		DataHubParams: DataHubParams{
-			URL: envString("DATAHUB_URL", "http://localhost:8086"),
+		AuthParams: AuthParams{
+			JWKSURL: jwksURL,
+		},
+		ActiveOneParams: ActiveOneParams{
+			BaseURL:    strings.TrimRight(activeOneURL, "/"),
+			ServiceKey: envString("ACTIVEONE_SERVICE_KEY", ""),
 		},
 	}
 	return nil
@@ -70,16 +83,4 @@ func envRequired(key string) (string, error) {
 		return "", fmt.Errorf("%s is empty", key)
 	}
 	return value, nil
-}
-
-func envInt(key string, fallback int) int {
-	value := strings.TrimSpace(os.Getenv(key))
-	if value == "" {
-		return fallback
-	}
-	var result int
-	if _, err := fmt.Sscanf(value, "%d", &result); err != nil || result <= 0 {
-		return fallback
-	}
-	return result
 }

@@ -12,7 +12,7 @@ import (
 )
 
 type onboardingService struct {
-	userRepo       ports.UserRepository
+	directory      ports.EmployeeDirectory
 	mentorRepo     ports.MentorRepository
 	employeeRepo   ports.EmployeeRepository
 	onboardingRepo ports.OnboardingRepository
@@ -21,7 +21,7 @@ type onboardingService struct {
 }
 
 func NewOnboardingService(
-	userRepo ports.UserRepository,
+	directory ports.EmployeeDirectory,
 	mentorRepo ports.MentorRepository,
 	employeeRepo ports.EmployeeRepository,
 	onboardingRepo ports.OnboardingRepository,
@@ -29,7 +29,7 @@ func NewOnboardingService(
 	assessmentRepo ports.MentorAssessmentRepository,
 ) ports.OnboardingService {
 	return &onboardingService{
-		userRepo:       userRepo,
+		directory:      directory,
 		mentorRepo:     mentorRepo,
 		employeeRepo:   employeeRepo,
 		onboardingRepo: onboardingRepo,

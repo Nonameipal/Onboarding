@@ -19,6 +19,7 @@ import (
 // @Failure 400 {object} map[string]string
 // @Failure 404 {object} map[string]string
 // @Failure 500 {object} map[string]string
+// @Security BearerAuth
 // @Router /api/v1/onboardings/{id}/welcome [get]
 func (h *Handler) GetWelcomeSection(c *gin.Context) {
 	id, err := parseIDParam(c, "id")
@@ -45,6 +46,7 @@ func (h *Handler) GetWelcomeSection(c *gin.Context) {
 // @Failure 400 {object} map[string]string
 // @Failure 404 {object} map[string]string
 // @Failure 500 {object} map[string]string
+// @Security BearerAuth
 // @Router /api/v1/onboardings/{id}/welcome/{content_id}/toggle [patch]
 func (h *Handler) ToggleWelcomeProgress(c *gin.Context) {
 	id, err := parseIDParam(c, "id")
@@ -77,6 +79,7 @@ func (h *Handler) ToggleWelcomeProgress(c *gin.Context) {
 // @Success 201 {object} dto.WelcomeProgressResponse
 // @Failure 400 {object} map[string]string
 // @Failure 500 {object} map[string]string
+// @Security BearerAuth
 // @Router /api/v1/welcome/materials [post]
 func (h *Handler) CreateWelcomeContent(c *gin.Context) {
 	var req dto.CreateWelcomeContentRequest
@@ -104,6 +107,7 @@ func (h *Handler) CreateWelcomeContent(c *gin.Context) {
 // @Failure 400 {object} map[string]string
 // @Failure 404 {object} map[string]string
 // @Failure 500 {object} map[string]string
+// @Security BearerAuth
 // @Router /api/v1/welcome/materials/{id} [put]
 func (h *Handler) UpdateWelcomeContent(c *gin.Context) {
 	id, err := parseIDParam(c, "id")
@@ -135,6 +139,7 @@ func (h *Handler) UpdateWelcomeContent(c *gin.Context) {
 // @Failure 400 {object} map[string]string
 // @Failure 404 {object} map[string]string
 // @Failure 500 {object} map[string]string
+// @Security BearerAuth
 // @Router /api/v1/welcome/materials/{id} [delete]
 func (h *Handler) DeleteWelcomeContent(c *gin.Context) {
 	id, err := parseIDParam(c, "id")
@@ -156,6 +161,7 @@ func (h *Handler) DeleteWelcomeContent(c *gin.Context) {
 // @Produce json
 // @Success 200 {array} dto.WelcomeContentResponse
 // @Failure 500 {object} map[string]string
+// @Security BearerAuth
 // @Router /api/v1/welcome/materials [get]
 func (h *Handler) ListWelcomeContents(c *gin.Context) {
 	res, err := h.onboardingService.ListWelcomeContents(c.Request.Context())

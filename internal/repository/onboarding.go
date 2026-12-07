@@ -137,15 +137,12 @@ func (r *onboardingRepository) CreateQuestion(ctx context.Context, question *dom
 }
 
 func (r *onboardingRepository) UpdateQuestion(ctx context.Context, question *domain.Question) error {
-	// Delete old options
 	if err := r.db.WithContext(ctx).Where("question_id = ?", question.ID).Delete(&domain.Option{}).Error; err != nil {
 		return err
 	}
-	// Update question text
 	if err := r.db.WithContext(ctx).Model(&domain.Question{}).Where("id = ?", question.ID).Update("text", question.Text).Error; err != nil {
 		return err
 	}
-	// Create new options
 	for i := range question.Options {
 		question.Options[i].QuestionID = question.ID
 		if err := r.db.WithContext(ctx).Create(&question.Options[i]).Error; err != nil {
@@ -156,7 +153,6 @@ func (r *onboardingRepository) UpdateQuestion(ctx context.Context, question *dom
 }
 
 func (r *onboardingRepository) DeleteQuestion(ctx context.Context, id uint) error {
-	// Delete options first
 	if err := r.db.WithContext(ctx).Where("question_id = ?", id).Delete(&domain.Option{}).Error; err != nil {
 		return err
 	}

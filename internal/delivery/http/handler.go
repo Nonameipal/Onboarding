@@ -12,12 +12,16 @@ import (
 
 type Handler struct {
 	db                *gorm.DB
+	verifier          TokenVerifier
+	accessService     ports.AccessService
 	onboardingService ports.OnboardingService
 }
 
-func NewHandler(db *gorm.DB, onboardingService ports.OnboardingService) *Handler {
+func NewHandler(db *gorm.DB, verifier TokenVerifier, accessService ports.AccessService, onboardingService ports.OnboardingService) *Handler {
 	return &Handler{
 		db:                db,
+		verifier:          verifier,
+		accessService:     accessService,
 		onboardingService: onboardingService,
 	}
 }
@@ -41,11 +45,11 @@ func (h *Handler) Ping(c *gin.Context) {
 // @Success 200 {object} map[string]string
 // @Router /health [get]
 func (h *Handler) Health(c *gin.Context) {
-	dbStatus := "дисконект"
+	dbStatus := "disconnected"
 	if h.db != nil {
 		sqlDB, err := h.db.DB()
 		if err == nil && sqlDB.Ping() == nil {
-			dbStatus = "конектед"
+			dbStatus = "connected"
 		}
 	}
 

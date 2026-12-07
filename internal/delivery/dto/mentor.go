@@ -1,7 +1,7 @@
 package dto
 
 type CreateMentorRequest struct {
-	UserID uint `json:"user_id" binding:"required"`
+	AOEmployeeID int64 `json:"ao_employee_id" binding:"required,gt=0"`
 }
 
 type UpdateMentorRequest struct {
@@ -11,11 +11,12 @@ type UpdateMentorRequest struct {
 }
 
 type MentorResponse struct {
-	ID       uint   `json:"id"`
-	UserID   uint   `json:"user_id,omitempty"`
-	FullName string `json:"full_name"`
-	Email    string `json:"email"`
-	Phone    string `json:"phone"`
+	ID           uint   `json:"id"`
+	AOEmployeeID int64  `json:"ao_employee_id"`
+	Login        string `json:"login"`
+	FullName     string `json:"full_name"`
+	Email        string `json:"email"`
+	Phone        string `json:"phone"`
 }
 
 type MentorItemResponse = MentorResponse

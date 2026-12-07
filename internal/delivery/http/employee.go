@@ -15,6 +15,7 @@ import (
 // @Produce json
 // @Success 200 {array} dto.EmployeeResponse "Список новичков"
 // @Failure 500 {object} map[string]string "Внутренняя ошибка сервера"
+// @Security BearerAuth
 // @Router /api/v1/employees [get]
 func (h *Handler) GetEmployees(c *gin.Context) {
 	employees, err := h.onboardingService.GetEmployees(c.Request.Context())
@@ -34,6 +35,7 @@ func (h *Handler) GetEmployees(c *gin.Context) {
 // @Failure 400 {object} map[string]string "Некорректный ID"
 // @Failure 404 {object} map[string]string "Новичок не найден"
 // @Failure 500 {object} map[string]string "Внутренняя ошибка сервера"
+// @Security BearerAuth
 // @Router /api/v1/employees/{id} [get]
 func (h *Handler) GetEmployeeByID(c *gin.Context) {
 	id, err := parseIDParam(c, "id")
@@ -51,15 +53,16 @@ func (h *Handler) GetEmployeeByID(c *gin.Context) {
 }
 
 // @Summary Добавить новичка
-// @Description Создает запись нового сотрудника и привязывает выбранного наставника
+// @Description Добавляет сотрудника ActiveOne (ao_employee_id из GET /api/v1/users) как новичка и привязывает наставника. ФИО, email и телефон берутся из ActiveOne, в auth-service выдаётся роль onboarding: basic.
 // @Tags Employees
 // @Accept json
 // @Produce json
-// @Param body body dto.CreateEmployeeRequest true "Данные новичка и ID ментора"
+// @Param body body dto.CreateEmployeeRequest true "ID сотрудника ActiveOne и ID наставника"
 // @Success 201 {object} dto.EmployeeResponse "Новичок успешно сохранен"
 // @Failure 400 {object} map[string]string "Некорректные входные данные"
 // @Failure 404 {object} map[string]string "Указанный наставник не найден"
 // @Failure 500 {object} map[string]string "Внутренняя ошибка сервера"
+// @Security BearerAuth
 // @Router /api/v1/employees [post]
 func (h *Handler) CreateEmployee(c *gin.Context) {
 	var req dto.CreateEmployeeRequest
@@ -87,6 +90,7 @@ func (h *Handler) CreateEmployee(c *gin.Context) {
 // @Failure 400 {object} map[string]string "Некорректные входные данные"
 // @Failure 404 {object} map[string]string "Новичок или ментор не найден"
 // @Failure 500 {object} map[string]string "Внутренняя ошибка сервера"
+// @Security BearerAuth
 // @Router /api/v1/employees/{id} [put]
 func (h *Handler) UpdateEmployee(c *gin.Context) {
 	id, err := parseIDParam(c, "id")
@@ -118,6 +122,7 @@ func (h *Handler) UpdateEmployee(c *gin.Context) {
 // @Failure 400 {object} map[string]string "Некорректный ID"
 // @Failure 404 {object} map[string]string "Новичок не найден"
 // @Failure 500 {object} map[string]string "Внутренняя ошибка сервера"
+// @Security BearerAuth
 // @Router /api/v1/employees/{id} [delete]
 func (h *Handler) DeleteEmployee(c *gin.Context) {
 	id, err := parseIDParam(c, "id")
@@ -135,6 +140,7 @@ func (h *Handler) DeleteEmployee(c *gin.Context) {
 
 // @Summary Восстановить новичка
 // @Tags Employees
+// @Security BearerAuth
 // @Router /api/v1/employees/{id}/restore [post]
 func (h *Handler) RestoreEmployee(c *gin.Context) {
 	id, err := parseIDParam(c, "id")

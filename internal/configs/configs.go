@@ -6,6 +6,7 @@ type PostgresParams struct {
 	User     string
 	Password string
 	Database string
+	SSLMode  string
 }
 
 type AppParams struct {
@@ -15,30 +16,22 @@ type AppParams struct {
 	GinMode    string
 }
 
-type ADParams struct {
-	Server     string
-	Domain     string
-	SearchBase string
-}
-
-type ABSParams struct {
-	Endpoint string
-}
+// AuthParams — проверка access-токенов ActiveOne (auth-service).
+// Сами значения читает библиотека github.com/Nonameipal/AO из окружения,
+// здесь они нужны, чтобы упасть при старте, если адрес JWKS не задан.
 type AuthParams struct {
-	AccessTokenTtlMinutes int
-	RefreshTokenTtlDays   int
-	JwtSecret             string
+	JWKSURL string
 }
 
-type DataHubParams struct {
-	URL string
+// ActiveOneParams — обращения к ActiveOne от имени сервиса (поиск сотрудников).
+type ActiveOneParams struct {
+	BaseURL    string
+	ServiceKey string
 }
 
 type Configs struct {
-	AppParams      AppParams
-	PostgresParams PostgresParams
-	AuthParams     AuthParams
-	ADParams       ADParams
-	ABSParams      ABSParams
-	DataHubParams  DataHubParams
+	AppParams       AppParams
+	PostgresParams  PostgresParams
+	AuthParams      AuthParams
+	ActiveOneParams ActiveOneParams
 }

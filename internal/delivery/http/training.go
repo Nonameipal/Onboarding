@@ -19,6 +19,7 @@ import (
 // @Failure 400 {object} map[string]string
 // @Failure 404 {object} map[string]string
 // @Failure 500 {object} map[string]string
+// @Security BearerAuth
 // @Router /api/v1/onboardings/{id}/trainings [get]
 func (h *Handler) GetTrainingSection(c *gin.Context) {
 	id, err := parseIDParam(c, "id")
@@ -45,6 +46,7 @@ func (h *Handler) GetTrainingSection(c *gin.Context) {
 // @Failure 400 {object} map[string]string
 // @Failure 404 {object} map[string]string
 // @Failure 500 {object} map[string]string
+// @Security BearerAuth
 // @Router /api/v1/onboardings/{id}/trainings/{template_id}/toggle [patch]
 func (h *Handler) ToggleTrainingProgress(c *gin.Context) {
 	id, err := parseIDParam(c, "id")
@@ -79,6 +81,7 @@ func (h *Handler) ToggleTrainingProgress(c *gin.Context) {
 // @Failure 400 {object} map[string]string
 // @Failure 404 {object} map[string]string
 // @Failure 500 {object} map[string]string
+// @Security BearerAuth
 // @Router /api/v1/onboardings/{id}/trainings [post]
 func (h *Handler) AddTrainingMaterial(c *gin.Context) {
 	id, err := parseIDParam(c, "id")
@@ -112,6 +115,7 @@ func (h *Handler) AddTrainingMaterial(c *gin.Context) {
 // @Failure 400 {object} map[string]string
 // @Failure 404 {object} map[string]string
 // @Failure 500 {object} map[string]string
+// @Security BearerAuth
 // @Router /api/v1/trainings/{id} [put]
 func (h *Handler) UpdateTrainingTemplate(c *gin.Context) {
 	id, err := parseIDParam(c, "id")
@@ -143,6 +147,7 @@ func (h *Handler) UpdateTrainingTemplate(c *gin.Context) {
 // @Failure 400 {object} map[string]string
 // @Failure 404 {object} map[string]string
 // @Failure 500 {object} map[string]string
+// @Security BearerAuth
 // @Router /api/v1/trainings/{id} [delete]
 func (h *Handler) DeleteTrainingTemplate(c *gin.Context) {
 	id, err := parseIDParam(c, "id")
@@ -164,6 +169,7 @@ func (h *Handler) DeleteTrainingTemplate(c *gin.Context) {
 // @Produce json
 // @Success 200 {array} dto.TrainingTemplateResponse
 // @Failure 500 {object} map[string]string
+// @Security BearerAuth
 // @Router /api/v1/trainings [get]
 func (h *Handler) ListTrainingTemplates(c *gin.Context) {
 	res, err := h.onboardingService.ListTrainingTemplates(c.Request.Context())

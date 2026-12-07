@@ -15,6 +15,7 @@ import (
 // @Produce json
 // @Success 200 {array} dto.MentorResponse "Список наставников"
 // @Failure 500 {object} map[string]string "Внутренняя ошибка сервера"
+// @Security BearerAuth
 // @Router /api/v1/mentors [get]
 func (h *Handler) GetMentors(c *gin.Context) {
 	mentors, err := h.onboardingService.GetMentors(c.Request.Context())
@@ -34,6 +35,7 @@ func (h *Handler) GetMentors(c *gin.Context) {
 // @Failure 400 {object} map[string]string "Некорректный ID"
 // @Failure 404 {object} map[string]string "Наставник не найден"
 // @Failure 500 {object} map[string]string "Внутренняя ошибка сервера"
+// @Security BearerAuth
 // @Router /api/v1/mentors/{id} [get]
 func (h *Handler) GetMentorByID(c *gin.Context) {
 	id, err := parseIDParam(c, "id")
@@ -51,16 +53,17 @@ func (h *Handler) GetMentorByID(c *gin.Context) {
 }
 
 // @Summary Создать наставника
-// @Description Назначает существующего пользователя системы наставником по его ID из таблицы users
+// @Description Назначает сотрудника ActiveOne наставником и выдаёт ему роль onboarding: mentor в auth-service. ao_employee_id — поле id из GET /api/v1/users
 // @Tags Mentors
 // @Accept json
 // @Produce json
-// @Param body body dto.CreateMentorRequest true "ID пользователя {user_id: 1}"
+// @Param body body dto.CreateMentorRequest true "ID сотрудника ActiveOne {ao_employee_id: 1}"
 // @Success 201 {object} dto.MentorResponse "Наставник назначен"
 // @Failure 400 {object} map[string]string "Некорректные входные данные"
-// @Failure 404 {object} map[string]string "Пользователь не найден"
+// @Failure 404 {object} map[string]string "Сотрудник не найден в ActiveOne"
 // @Failure 409 {object} map[string]string "Пользователь уже является наставником"
 // @Failure 500 {object} map[string]string "Внутренняя ошибка сервера"
+// @Security BearerAuth
 // @Router /api/v1/mentors [post]
 func (h *Handler) CreateMentor(c *gin.Context) {
 	var req dto.CreateMentorRequest
@@ -88,6 +91,7 @@ func (h *Handler) CreateMentor(c *gin.Context) {
 // @Failure 400 {object} map[string]string "Некорректные входные данные"
 // @Failure 404 {object} map[string]string "Наставник не найден"
 // @Failure 500 {object} map[string]string "Внутренняя ошибка сервера"
+// @Security BearerAuth
 // @Router /api/v1/mentors/{id} [put]
 func (h *Handler) UpdateMentor(c *gin.Context) {
 	id, err := parseIDParam(c, "id")
@@ -119,6 +123,7 @@ func (h *Handler) UpdateMentor(c *gin.Context) {
 // @Failure 400 {object} map[string]string "Некорректный ID"
 // @Failure 404 {object} map[string]string "Наставник не найден"
 // @Failure 500 {object} map[string]string "Внутренняя ошибка сервера"
+// @Security BearerAuth
 // @Router /api/v1/mentors/{id} [delete]
 func (h *Handler) DeleteMentor(c *gin.Context) {
 	id, err := parseIDParam(c, "id")
@@ -137,6 +142,7 @@ func (h *Handler) DeleteMentor(c *gin.Context) {
 
 // @Summary Восстановить наставника
 // @Tags Mentors
+// @Security BearerAuth
 // @Router /api/v1/mentors/{id}/restore [post]
 func (h *Handler) RestoreMentor(c *gin.Context) {
 	id, err := parseIDParam(c, "id")

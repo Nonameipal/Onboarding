@@ -21,6 +21,7 @@ import (
 // @Failure 404 {object} map[string]string "Онбординг не найден"
 // @Failure 422 {object} map[string]string "У онбординга нет назначенного ментора"
 // @Failure 500 {object} map[string]string "Внутренняя ошибка сервера"
+// @Security BearerAuth
 // @Router /api/v1/onboardings/{id}/manager-assessment [post]
 func (h *Handler) CreateManagerAssessment(c *gin.Context) {
 	onboardingID, err := parseIDParam(c, "id")
@@ -52,6 +53,7 @@ func (h *Handler) CreateManagerAssessment(c *gin.Context) {
 // @Failure 400 {object} map[string]string "Некорректный ID"
 // @Failure 404 {object} map[string]string "Онбординг или оценка не найдены"
 // @Failure 500 {object} map[string]string "Внутренняя ошибка сервера"
+// @Security BearerAuth
 // @Router /api/v1/onboardings/{id}/manager-assessment [get]
 func (h *Handler) GetManagerAssessment(c *gin.Context) {
 	onboardingID, err := parseIDParam(c, "id")

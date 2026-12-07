@@ -6,15 +6,19 @@ import (
 	"Onboarding/internal/domain"
 )
 
-type UserRepository interface {
-	Search(ctx context.Context, query string, limit int) ([]domain.User, error)
-	GetByID(ctx context.Context, id uint) (*domain.User, error)
+// EmployeeDirectory — справочник сотрудников ActiveOne.
+type EmployeeDirectory interface {
+	GetEmployee(ctx context.Context, id int64) (*domain.DirectoryEmployee, error)
+	Search(ctx context.Context, query string, limit int) ([]domain.DirectoryEmployee, error)
+	AddRole(ctx context.Context, aoEmployeeID int64, role string) error
+	RemoveRole(ctx context.Context, aoEmployeeID int64, role string) error
 }
+
 
 type MentorRepository interface {
 	List(ctx context.Context) ([]domain.Mentor, error)
 	GetByID(ctx context.Context, id uint) (*domain.Mentor, error)
-	GetByExternalID(ctx context.Context, extID string) (*domain.Mentor, error)
+	GetByAOEmployeeID(ctx context.Context, aoEmployeeID int64) (*domain.Mentor, error)
 	Create(ctx context.Context, mentor *domain.Mentor) error
 	Update(ctx context.Context, mentor *domain.Mentor) error
 	Delete(ctx context.Context, id uint) error
@@ -24,6 +28,7 @@ type MentorRepository interface {
 type EmployeeRepository interface {
 	Create(ctx context.Context, employee *domain.Employee) error
 	GetByID(ctx context.Context, id uint) (*domain.Employee, error)
+	GetByAOEmployeeID(ctx context.Context, aoEmployeeID int64) (*domain.Employee, error)
 	List(ctx context.Context) ([]domain.Employee, error)
 	Update(ctx context.Context, employee *domain.Employee) error
 	Delete(ctx context.Context, id uint) error

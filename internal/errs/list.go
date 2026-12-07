@@ -26,4 +26,10 @@ var (
 	ErrQuestionNotFound         = errors.New("question not found")
 	ErrFinalTestResetNotAllowed = errors.New("сброс теста доступен только если новичок не набрал 80%")
 	ErrMentorHasActiveEmployees = errors.New("cant delete Mentor: He had students")
+	ErrEmployeeAlreadyExists    = errors.New("сотрудник уже добавлен как новичок")
+
+	ErrUnauthorized         = errors.New("требуется авторизация")
+	ErrForbidden            = errors.New("недостаточно прав")
+	ErrAOEmployeeNotFound   = errors.New("сотрудник не найден в ActiveOne")
+	ErrActiveOneUnavailable = errors.New("ActiveOne недоступен")
 )

@@ -3,8 +3,19 @@ package ports
 import (
 	"context"
 
+	auth "github.com/Nonameipal/AO"
+
 	"Onboarding/internal/delivery/dto"
+	"Onboarding/internal/domain"
 )
+
+// AccessService — кто пользователь в Онбординге и к чему у него есть доступ.
+type AccessService interface {
+	ResolveActor(ctx context.Context, claims *auth.Claims) (*domain.Actor, error)
+	GetOnboarding(ctx context.Context, id uint) (*domain.Onboarding, error)
+	GetTask(ctx context.Context, id uint) (*domain.Task, error)
+	Me(ctx context.Context, actor *domain.Actor) (*dto.MeResponse, error)
+}
 
 type OnboardingService interface {
 	SearchUsers(ctx context.Context, query string) ([]dto.UserResponse, error)
