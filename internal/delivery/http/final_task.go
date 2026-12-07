@@ -95,6 +95,23 @@ func (h *Handler) ResetFinalTest(c *gin.Context) {
 	c.JSON(http.StatusOK, res)
 }
 
+// @Summary Вопросы финального теста (справочник HR)
+// @Description Все вопросы с вариантами и правильными ответами (is_correct).
+// @Tags FinalTest
+// @Produce json
+// @Security BearerAuth
+// @Success 200 {array} dto.QuestionResponse
+// @Failure 403 {object} map[string]string
+// @Router /api/v1/final-test/questions [get]
+func (h *Handler) ListQuestions(c *gin.Context) {
+	questions, err := h.onboardingService.ListQuestions(c.Request.Context())
+	if err != nil {
+		RespondWithError(c, err)
+		return
+	}
+	c.JSON(http.StatusOK, questions)
+}
+
 // @Summary Создать вопрос для финального теста
 // @Description Добавляет новый вопрос с вариантами ответов
 // @Tags FinalTest

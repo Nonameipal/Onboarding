@@ -33,22 +33,6 @@ type ToggleWelcomeResponse struct {
 	OverallProgress  int        `json:"overall_progress"`
 }
 
-type CreateWelcomeContentRequest struct {
-	Topic      string `json:"topic" binding:"required"`
-	Content    string `json:"content"`
-	FileName   string `json:"file_name"`
-	FileFormat string `json:"file_format"`
-	FilePath   string `json:"file_path"`
-}
-
-type UpdateWelcomeContentRequest struct {
-	Topic      string `json:"topic"`
-	Content    string `json:"content"`
-	FileName   string `json:"file_name"`
-	FileFormat string `json:"file_format"`
-	FilePath   string `json:"file_path"`
-}
-
 type WelcomeContentResponse struct {
 	ID         uint   `json:"id"`
 	Topic      string `json:"topic"`

@@ -15,14 +15,18 @@ type Handler struct {
 	verifier          TokenVerifier
 	accessService     ports.AccessService
 	onboardingService ports.OnboardingService
+	uploadDir         string
+	maxUploadSize     int64
 }
 
-func NewHandler(db *gorm.DB, verifier TokenVerifier, accessService ports.AccessService, onboardingService ports.OnboardingService) *Handler {
+func NewHandler(db *gorm.DB, verifier TokenVerifier, accessService ports.AccessService, onboardingService ports.OnboardingService, uploadDir string, maxUploadSize int64) *Handler {
 	return &Handler{
 		db:                db,
 		verifier:          verifier,
 		accessService:     accessService,
 		onboardingService: onboardingService,
+		uploadDir:         uploadDir,
+		maxUploadSize:     maxUploadSize,
 	}
 }
 

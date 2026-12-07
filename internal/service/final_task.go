@@ -3,6 +3,7 @@ package service
 import (
 	"context"
 	"math"
+	"sort"
 	"strings"
 	"time"
 
@@ -124,6 +125,26 @@ func (s *onboardingService) ResetFinalTest(ctx context.Context, onboardingID uin
 		Status:  "reset",
 		Message: "Тест сброшен, новичок может пересдать",
 	}, nil
+}
+
+// ListQuestions — все вопросы теста с правильными ответами (для HR).
+func (s *onboardingService) ListQuestions(ctx context.Context) ([]dto.QuestionResponse, error) {
+	questions, err := s.onboardingRepo.GetFinalTestQuestions(ctx)
+	if err != nil {
+		return nil, err
+	}
+	sort.Slice(questions, func(i, j int) bool { return questions[i].ID < questions[j].ID })
+
+	result := make([]dto.QuestionResponse, 0, len(questions))
+	for _, q := range questions {
+		item := dto.QuestionResponse{ID: q.ID, Text: q.Text, Options: make([]dto.QuestionOptionResp, 0, len(q.Options))}
+		sort.Slice(q.Options, func(i, j int) bool { return q.Options[i].ID < q.Options[j].ID })
+		for _, o := range q.Options {
+			item.Options = append(item.Options, dto.QuestionOptionResp{ID: o.ID, Text: o.Text, IsCorrect: o.IsCorrect})
+		}
+		result = append(result, item)
+	}
+	return result, nil
 }
 
 func (s *onboardingService) CreateQuestion(ctx context.Context, req dto.CreateQuestionRequest) (*dto.QuestionResponse, error) {

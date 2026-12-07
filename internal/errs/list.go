@@ -32,4 +32,7 @@ var (
 	ErrForbidden            = errors.New("недостаточно прав")
 	ErrAOEmployeeNotFound   = errors.New("сотрудник не найден в ActiveOne")
 	ErrActiveOneUnavailable = errors.New("ActiveOne недоступен")
+
+	ErrFileTooLarge        = errors.New("файл слишком большой")
+	ErrUnsupportedFileType = errors.New("такой тип файла не поддерживается")
 )

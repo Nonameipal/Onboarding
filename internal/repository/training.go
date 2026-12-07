@@ -97,17 +97,49 @@ func (r *onboardingRepository) CreateTrainingTemplate(ctx context.Context, templ
 	return r.db.WithContext(ctx).Create(template).Error
 }
 
-func (r *onboardingRepository) UpdateTrainingTemplate(ctx context.Context, id uint, template *domain.TrainingTemplate) error {
-	return r.db.WithContext(ctx).Model(&domain.TrainingTemplate{}).
-		Where("id = ? AND deleted_at IS NULL", id).
-		Updates(template).Error
+func (r *onboardingRepository) GetTrainingTemplateByID(ctx context.Context, id uint) (*domain.TrainingTemplate, error) {
+	var template domain.TrainingTemplate
+	err := r.db.WithContext(ctx).Where("id = ? AND deleted_at IS NULL", id).First(&template).Error
+	if errors.Is(err, gorm.ErrRecordNotFound) {
+		return nil, errs.ErrTrainingTemplateNotFound
+	}
+	return &template, err
+}
+
+// UpdateTrainingTemplate сохраняет все поля, включая пустые и false.
+func (r *onboardingRepository) UpdateTrainingTemplate(ctx context.Context, template *domain.TrainingTemplate) error {
+	res := r.db.WithContext(ctx).Model(&domain.TrainingTemplate{}).
+		Where("id = ? AND deleted_at IS NULL", template.ID).
+		Updates(map[string]interface{}{
+			"material_name": template.MaterialName,
+			"description":   template.Description,
+			"file_name":     template.FileName,
+			"file_format":   template.FileFormat,
+			"file_path":     template.FilePath,
+			"is_required":   template.IsRequired,
+			"order_number":  template.OrderNumber,
+			"updated_at":    time.Now(),
+		})
+	if res.Error != nil {
+		return res.Error
+	}
+	if res.RowsAffected == 0 {
+		return errs.ErrTrainingTemplateNotFound
+	}
+	return nil
 }
 
 func (r *onboardingRepository) DeleteTrainingTemplate(ctx context.Context, id uint) error {
-	now := time.Now()
-	return r.db.WithContext(ctx).Model(&domain.TrainingTemplate{}).
+	res := r.db.WithContext(ctx).Model(&domain.TrainingTemplate{}).
 		Where("id = ? AND deleted_at IS NULL", id).
-		Update("deleted_at", now).Error
+		Update("deleted_at", time.Now())
+	if res.Error != nil {
+		return res.Error
+	}
+	if res.RowsAffected == 0 {
+		return errs.ErrTrainingTemplateNotFound
+	}
+	return nil
 }
 
 func (r *onboardingRepository) ListTrainingTemplates(ctx context.Context) ([]domain.TrainingTemplate, error) {

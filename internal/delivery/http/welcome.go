@@ -4,7 +4,8 @@ import (
 	"net/http"
 	"strconv"
 
-	"Onboarding/internal/delivery/dto"
+	_ "Onboarding/internal/delivery/dto"
+	"Onboarding/internal/domain"
 	"Onboarding/internal/errs"
 
 	"github.com/gin-gonic/gin"
@@ -71,24 +72,32 @@ func (h *Handler) ToggleWelcomeProgress(c *gin.Context) {
 }
 
 // @Summary Добавить тему в блок Welcome
-// @Description Создает новый ознакомительный материал
+// @Description Форма multipart/form-data: поля и файл одним запросом. Тема появится у всех новичков.
 // @Tags Welcome
-// @Accept json
+// @Accept multipart/form-data
 // @Produce json
-// @Param body body dto.CreateWelcomeContentRequest true "Данные темы"
-// @Success 201 {object} dto.WelcomeProgressResponse
-// @Failure 400 {object} map[string]string
-// @Failure 500 {object} map[string]string
 // @Security BearerAuth
+// @Param topic formData string true "Тема"
+// @Param content formData string false "Текст"
+// @Param file formData file false "Файл: pdf, doc(x), xls(x), ppt(x), txt, картинки — до 50 МБ; mp4, webm, mov — до 250 МБ"
+// @Param link formData string false "Внешняя ссылка вместо файла (http/https); пустая — убрать файл"
+// @Success 201 {object} dto.WelcomeContentResponse
+// @Failure 400 {object} map[string]string
+// @Failure 413 {object} map[string]string "Файл больше лимита"
 // @Router /api/v1/welcome/materials [post]
 func (h *Handler) CreateWelcomeContent(c *gin.Context) {
-	var req dto.CreateWelcomeContentRequest
-	if err := c.ShouldBindJSON(&req); err != nil {
-		RespondWithError(c, errs.ErrInvalidInput)
+	form, cleanup, err := h.parseMaterialForm(c)
+	defer cleanup()
+	if err != nil {
+		RespondWithError(c, err)
 		return
 	}
-
-	res, err := h.onboardingService.CreateWelcomeContent(c.Request.Context(), req)
+	input, err := welcomeInput(form)
+	if err != nil {
+		RespondWithError(c, err)
+		return
+	}
+	res, err := h.onboardingService.CreateWelcomeContent(c.Request.Context(), input)
 	if err != nil {
 		RespondWithError(c, err)
 		return
@@ -96,18 +105,22 @@ func (h *Handler) CreateWelcomeContent(c *gin.Context) {
 	c.JSON(http.StatusCreated, res)
 }
 
-// @Summary Редактировать материал Welcome
-// @Description Обновляет существующий материал блока Welcome по ID
+// @Summary Изменить тему Welcome
+// @Description Частичная правка multipart/form-data: передавайте только то, что меняете. Пустой content очищает текст. file заменяет файл, link ставит ссылку, remove_file=true убирает файл.
 // @Tags Welcome
-// @Accept json
+// @Accept multipart/form-data
 // @Produce json
-// @Param id path int true "ID материала Welcome"
-// @Param body body dto.UpdateWelcomeContentRequest true "Данные для обновления"
-// @Success 200 {object} dto.WelcomeProgressResponse
+// @Security BearerAuth
+// @Param id path int true "ID темы Welcome"
+// @Param topic formData string false "Тема (не менять — не передавать)"
+// @Param content formData string false "Текст (не менять — не передавать)"
+// @Param file formData file false "Файл: pdf, doc(x), xls(x), ppt(x), txt, картинки — до 50 МБ; mp4, webm, mov — до 250 МБ"
+// @Param link formData string false "Внешняя ссылка вместо файла (http/https); пустая — убрать файл"
+// @Param remove_file formData bool false "Убрать файл"
+// @Success 200 {object} dto.WelcomeContentResponse
 // @Failure 400 {object} map[string]string
 // @Failure 404 {object} map[string]string
-// @Failure 500 {object} map[string]string
-// @Security BearerAuth
+// @Failure 413 {object} map[string]string "Файл больше лимита"
 // @Router /api/v1/welcome/materials/{id} [put]
 func (h *Handler) UpdateWelcomeContent(c *gin.Context) {
 	id, err := parseIDParam(c, "id")
@@ -115,19 +128,35 @@ func (h *Handler) UpdateWelcomeContent(c *gin.Context) {
 		RespondWithError(c, errs.ErrInvalidInput)
 		return
 	}
-
-	var req dto.UpdateWelcomeContentRequest
-	if err := c.ShouldBindJSON(&req); err != nil {
-		RespondWithError(c, errs.ErrInvalidInput)
+	form, cleanup, err := h.parseMaterialForm(c)
+	defer cleanup()
+	if err != nil {
+		RespondWithError(c, err)
 		return
 	}
-
-	res, err := h.onboardingService.UpdateWelcomeContent(c.Request.Context(), id, req)
+	input, err := welcomeInput(form)
+	if err != nil {
+		RespondWithError(c, err)
+		return
+	}
+	res, err := h.onboardingService.UpdateWelcomeContent(c.Request.Context(), id, input)
 	if err != nil {
 		RespondWithError(c, err)
 		return
 	}
 	c.JSON(http.StatusOK, res)
+}
+
+func welcomeInput(form *materialForm) (domain.WelcomeContentInput, error) {
+	attachment, err := form.attachment()
+	if err != nil {
+		return domain.WelcomeContentInput{}, err
+	}
+	return domain.WelcomeContentInput{
+		Topic:      form.text("topic"),
+		Content:    form.text("content"),
+		Attachment: attachment,
+	}, nil
 }
 
 // @Summary Удалить материал Welcome (мягкое удаление)

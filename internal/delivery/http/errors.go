@@ -22,7 +22,10 @@ func RespondWithError(c *gin.Context, err error) {
 		errors.Is(err, errs.ErrQuestionNotFound),
 		errors.Is(err, errs.ErrAOEmployeeNotFound):
 		c.JSON(http.StatusNotFound, gin.H{"error": err.Error()})
+	case errors.Is(err, errs.ErrFileTooLarge):
+		c.JSON(http.StatusRequestEntityTooLarge, gin.H{"error": err.Error()})
 	case errors.Is(err, errs.ErrInvalidInput),
+		errors.Is(err, errs.ErrUnsupportedFileType),
 		errors.Is(err, errs.ErrInvalidDecision),
 		errors.Is(err, errs.ErrDeadlineTooFar),
 		errors.Is(err, errs.ErrNewDateRequired),

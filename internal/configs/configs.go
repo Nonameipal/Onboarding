@@ -29,9 +29,17 @@ type ActiveOneParams struct {
 	ServiceKey string
 }
 
+// UploadParams — файлы материалов Welcome и тренингов.
+type UploadParams struct {
+	Dir            string
+	MaxFileSizeMB  int64 // документы и картинки
+	MaxVideoSizeMB int64
+}
+
 type Configs struct {
 	AppParams       AppParams
 	PostgresParams  PostgresParams
 	AuthParams      AuthParams
 	ActiveOneParams ActiveOneParams
+	UploadParams    UploadParams
 }

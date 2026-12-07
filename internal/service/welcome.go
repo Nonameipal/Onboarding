@@ -86,81 +86,71 @@ func (s *onboardingService) ToggleWelcomeProgress(ctx context.Context, onboardin
 	}, nil
 }
 
-func (s *onboardingService) CreateWelcomeContent(ctx context.Context, req dto.CreateWelcomeContentRequest) (*dto.WelcomeProgressResponse, error) {
-	topic := strings.TrimSpace(req.Topic)
-	if topic == "" {
-		return nil, errs.ErrInvalidInput
+func (s *onboardingService) CreateWelcomeContent(ctx context.Context, input domain.WelcomeContentInput) (*dto.WelcomeContentResponse, error) {
+	topic, _, err := requiredText(input.Topic, true)
+	if err != nil {
+		return nil, err
+	}
+	if err := s.checkAttachment(input.Attachment); err != nil {
+		return nil, err
 	}
 
-	format := strings.TrimSpace(req.FileFormat)
-	if format == "" {
-		format = "link"
+	content := domain.WelcomeContent{Topic: topic}
+	if input.Content != nil {
+		content.Content = strings.TrimSpace(*input.Content)
 	}
-
-	content := domain.WelcomeContent{
-		Topic:      topic,
-		Content:    strings.TrimSpace(req.Content),
-		FileName:   strings.TrimSpace(req.FileName),
-		FileFormat: format,
-		FilePath:   strings.TrimSpace(req.FilePath),
+	if err := s.applyAttachment(ctx, input.Attachment, fileFields{&content.FileName, &content.FileFormat, &content.FilePath}); err != nil {
+		return nil, err
 	}
-
 	if err := s.onboardingRepo.CreateWelcomeContent(ctx, &content); err != nil {
 		return nil, err
 	}
-
-	return &dto.WelcomeProgressResponse{
-		WelcomeContentID: content.ID,
-		Topic:            content.Topic,
-		Content:          content.Content,
-		FileName:         content.FileName,
-		FileFormat:       content.FileFormat,
-		FilePath:         content.FilePath,
-		CompletedStatus:  "Не пройден",
-	}, nil
+	resp := toWelcomeContentResponse(&content)
+	return &resp, nil
 }
 
-func (s *onboardingService) UpdateWelcomeContent(
-	ctx context.Context,
-	id uint,
-	req dto.UpdateWelcomeContentRequest,
-) (*dto.WelcomeProgressResponse, error) {
-
+// UpdateWelcomeContent — частичная правка: меняются только переданные поля.
+func (s *onboardingService) UpdateWelcomeContent(ctx context.Context, id uint, input domain.WelcomeContentInput) (*dto.WelcomeContentResponse, error) {
 	if id == 0 {
 		return nil, errs.ErrInvalidInput
 	}
-
-	topic := strings.TrimSpace(req.Topic)
-	if topic == "" {
-		return nil, errs.ErrInvalidInput
+	topic, topicSet, err := requiredText(input.Topic, false)
+	if err != nil {
+		return nil, err
 	}
-
-	format := strings.TrimSpace(req.FileFormat)
-	if format == "" {
-		format = "link"
+	if err := s.checkAttachment(input.Attachment); err != nil {
+		return nil, err
 	}
-
-	content := domain.WelcomeContent{
-		Topic:      topic,
-		Content:    strings.TrimSpace(req.Content),
-		FileName:   strings.TrimSpace(req.FileName),
-		FileFormat: format,
-		FilePath:   strings.TrimSpace(req.FilePath),
-	}
-
-	if err := s.onboardingRepo.UpdateWelcomeContent(ctx, id, &content); err != nil {
+	content, err := s.onboardingRepo.GetWelcomeContentByID(ctx, id)
+	if err != nil {
 		return nil, err
 	}
 
-	return &dto.WelcomeProgressResponse{
-		WelcomeContentID: id,
-		Topic:            content.Topic,
-		Content:          content.Content,
-		FileName:         content.FileName,
-		FileFormat:       content.FileFormat,
-		FilePath:         content.FilePath,
-		CompletedStatus:  "Не пройден",
-	}, nil
+	if topicSet {
+		content.Topic = topic
+	}
+	if input.Content != nil {
+		content.Content = strings.TrimSpace(*input.Content)
+	}
+	if err := s.applyAttachment(ctx, input.Attachment, fileFields{&content.FileName, &content.FileFormat, &content.FilePath}); err != nil {
+		return nil, err
+	}
+	if err := s.onboardingRepo.UpdateWelcomeContent(ctx, content); err != nil {
+		return nil, err
+	}
+	resp := toWelcomeContentResponse(content)
+	return &resp, nil
+}
+
+func toWelcomeContentResponse(c *domain.WelcomeContent) dto.WelcomeContentResponse {
+	return dto.WelcomeContentResponse{
+		ID:         c.ID,
+		Topic:      c.Topic,
+		Content:    c.Content,
+		FileName:   c.FileName,
+		FileFormat: c.FileFormat,
+		FilePath:   c.FilePath,
+	}
 }
 
 func (s *onboardingService) DeleteWelcomeContent(
@@ -186,15 +176,8 @@ func (s *onboardingService) ListWelcomeContents(ctx context.Context) ([]dto.Welc
 	}
 
 	result := make([]dto.WelcomeContentResponse, 0, len(contents))
-	for _, c := range contents {
-		result = append(result, dto.WelcomeContentResponse{
-			ID:         c.ID,
-			Topic:      c.Topic,
-			Content:    c.Content,
-			FileName:   c.FileName,
-			FileFormat: c.FileFormat,
-			FilePath:   c.FilePath,
-		})
+	for i := range contents {
+		result = append(result, toWelcomeContentResponse(&contents[i]))
 	}
 	return result, nil
 }

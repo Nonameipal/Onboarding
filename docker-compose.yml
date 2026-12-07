@@ -7,14 +7,17 @@ services:
       - .env
     environment:
       - SERVER_PORT=8082
-      - GIN_MODE=${GIN_MODE:-release}
+      - GIN_MODE=release
       - POSTGRES_HOST=onboarding-db
       - POSTGRES_PORT=5432
       - POSTGRES_DATABASE=${POSTGRES_DATABASE:-onboarding}
       - AUTH_JWKS_URL=http://auth-service:8000/.well-known/jwks.json
       - ACTIVEONE_URL=http://auth-service:8000
+      - UPLOAD_DIR=/app/uploads
     ports:
       - "${SERVER_PORT:-8082}:8082"
+    volumes:
+      - onboarding_uploads:/app/uploads
     depends_on:
       onboarding-db:
         condition: service_healthy
@@ -43,3 +46,4 @@ networks:
 
 volumes:
   onboarding_postgres_data:
+  onboarding_uploads:

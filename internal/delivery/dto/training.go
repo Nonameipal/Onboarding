@@ -25,15 +25,6 @@ type TrainingSectionResponse struct {
 	Materials      []TrainingProgressResponse `json:"materials"`
 }
 
-type CreateTrainingMaterialRequest struct {
-	MaterialName string `json:"material_name" binding:"required"`
-	Description  string `json:"description"`
-	FileName     string `json:"file_name"`
-	FileFormat   string `json:"file_format"` 
-	FilePath     string `json:"file_path"`  
-	IsRequired   bool   `json:"is_required"`
-}
-
 type ToggleTrainingResponse struct {
 	TrainingTemplateID uint       `json:"training_template_id"`
 	CompletedStatus    string     `json:"completed_status"`
@@ -42,15 +33,6 @@ type ToggleTrainingResponse struct {
 	CompletedCount     int        `json:"completed_count"`
 	Percent            int        `json:"percent"`
 	OverallProgress    int        `json:"overall_progress"`
-}
-
-type UpdateTrainingMaterialRequest struct {
-	MaterialName string `json:"material_name"`
-	Description  string `json:"description"`
-	FileName     string `json:"file_name"`
-	FileFormat   string `json:"file_format"`
-	FilePath     string `json:"file_path"`
-	IsRequired   bool   `json:"is_required"`
 }
 
 type TrainingTemplateResponse struct {

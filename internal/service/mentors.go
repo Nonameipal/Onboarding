@@ -31,8 +31,12 @@ func (s *onboardingService) SearchUsers(ctx context.Context, query string) ([]dt
 	return result, nil
 }
 
-func (s *onboardingService) GetMentors(ctx context.Context) ([]dto.MentorResponse, error) {
-	mentors, err := s.mentorRepo.List(ctx)
+func (s *onboardingService) GetMentors(ctx context.Context, status string) ([]dto.MentorResponse, error) {
+	status, err := checkListStatus(status)
+	if err != nil {
+		return nil, err
+	}
+	mentors, err := s.mentorRepo.List(ctx, status)
 	if err != nil {
 		return nil, err
 	}

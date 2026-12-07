@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
+	"strconv"
 	"strings"
 
 	"github.com/joho/godotenv"
@@ -48,7 +49,7 @@ func Load() error {
 			ServerURL:  envString("SERVER_URL", "localhost"),
 			ServerName: envString("SERVER_NAME", "Onboarding"),
 			PortRun:    envString("SERVER_PORT", "8082"),
-			GinMode:    envString("GIN_MODE", "debug"),
+			GinMode:    envString("GIN_MODE", "release"),
 		},
 		PostgresParams: PostgresParams{
 			Host:     envString("POSTGRES_HOST", "localhost"),
@@ -65,6 +66,11 @@ func Load() error {
 			BaseURL:    strings.TrimRight(activeOneURL, "/"),
 			ServiceKey: envString("ACTIVEONE_SERVICE_KEY", ""),
 		},
+		UploadParams: UploadParams{
+			Dir:            envString("UPLOAD_DIR", "uploads"),
+			MaxFileSizeMB:  int64(envInt("MAX_FILE_SIZE_MB", 50)),
+			MaxVideoSizeMB: int64(envInt("MAX_VIDEO_SIZE_MB", 250)),
+		},
 	}
 	return nil
 }
@@ -72,6 +78,14 @@ func Load() error {
 func envString(key, fallback string) string {
 	value := strings.TrimSpace(os.Getenv(key))
 	if value == "" {
+		return fallback
+	}
+	return value
+}
+
+func envInt(key string, fallback int) int {
+	value, err := strconv.Atoi(strings.TrimSpace(os.Getenv(key)))
+	if err != nil || value <= 0 {
 		return fallback
 	}
 	return value

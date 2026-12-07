@@ -10,8 +10,12 @@ import (
 	"Onboarding/internal/errs"
 )
 
-func (s *onboardingService) GetEmployees(ctx context.Context) ([]dto.EmployeeResponse, error) {
-	employees, err := s.employeeRepo.List(ctx)
+func (s *onboardingService) GetEmployees(ctx context.Context, status string) ([]dto.EmployeeResponse, error) {
+	status, err := checkListStatus(status)
+	if err != nil {
+		return nil, err
+	}
+	employees, err := s.employeeRepo.List(ctx, status)
 	if err != nil {
 		return nil, err
 	}

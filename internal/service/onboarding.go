@@ -18,6 +18,7 @@ type onboardingService struct {
 	onboardingRepo ports.OnboardingRepository
 	taskRepo       ports.TaskRepository
 	assessmentRepo ports.MentorAssessmentRepository
+	storage        ports.FileStorage
 }
 
 func NewOnboardingService(
@@ -27,6 +28,7 @@ func NewOnboardingService(
 	onboardingRepo ports.OnboardingRepository,
 	taskRepo ports.TaskRepository,
 	assessmentRepo ports.MentorAssessmentRepository,
+	storage ports.FileStorage,
 ) ports.OnboardingService {
 	return &onboardingService{
 		directory:      directory,
@@ -35,6 +37,7 @@ func NewOnboardingService(
 		onboardingRepo: onboardingRepo,
 		taskRepo:       taskRepo,
 		assessmentRepo: assessmentRepo,
+		storage:        storage,
 	}
 }
 

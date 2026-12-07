@@ -9,6 +9,7 @@ import (
 	deliveryHttp "Onboarding/internal/delivery/http"
 	"Onboarding/internal/infrastructure/activeone"
 	"Onboarding/internal/infrastructure/database"
+	"Onboarding/internal/infrastructure/storage"
 	"Onboarding/internal/logger"
 	"Onboarding/internal/repository"
 	"Onboarding/internal/service"
@@ -48,6 +49,12 @@ func Run() error {
 	taskRepo := repository.NewTaskRepository(db)
 	assessmentRepo := repository.NewMentorAssessmentRepository(db)
 
+	uploads := configs.AppSettings.UploadParams
+	fileStorage, err := storage.NewLocal(uploads.Dir, uploads.MaxFileSizeMB, uploads.MaxVideoSizeMB)
+	if err != nil {
+		return err
+	}
+
 	onboardingService := service.NewOnboardingService(
 		activeOne,
 		mentorRepo,
@@ -55,6 +62,7 @@ func Run() error {
 		onboardingRepo,
 		taskRepo,
 		assessmentRepo,
+		fileStorage,
 	)
 	accessService := service.NewAccessService(
 		mentorRepo,
@@ -64,7 +72,7 @@ func Run() error {
 		activeOne,
 	)
 
-	handler := deliveryHttp.NewHandler(db, authMiddleware, accessService, onboardingService)
+	handler := deliveryHttp.NewHandler(db, authMiddleware, accessService, onboardingService, uploads.Dir, fileStorage.MaxRequestSize())
 	router := handler.InitRoutes()
 
 	log.Info().Msgf("server is running on port %s", configs.AppSettings.AppParams.PortRun)

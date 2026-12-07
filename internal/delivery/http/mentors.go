@@ -16,9 +16,10 @@ import (
 // @Success 200 {array} dto.MentorResponse "Список наставников"
 // @Failure 500 {object} map[string]string "Внутренняя ошибка сервера"
 // @Security BearerAuth
+// @Param status query string false "active (по умолчанию), deleted — удалённые, all — все"
 // @Router /api/v1/mentors [get]
 func (h *Handler) GetMentors(c *gin.Context) {
-	mentors, err := h.onboardingService.GetMentors(c.Request.Context())
+	mentors, err := h.onboardingService.GetMentors(c.Request.Context(), c.Query("status"))
 	if err != nil {
 		RespondWithError(c, err)
 		return

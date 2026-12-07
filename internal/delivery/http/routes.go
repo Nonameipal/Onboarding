@@ -3,6 +3,7 @@ package http
 import (
 	_ "Onboarding/docs"
 	"Onboarding/internal/domain"
+	"Onboarding/internal/infrastructure/storage"
 
 	"github.com/gin-gonic/gin"
 	swaggerFiles "github.com/swaggo/files"
@@ -25,6 +26,7 @@ func (h *Handler) InitRoutes() *gin.Engine {
 	router.Static("/static", "./web")
 	router.StaticFile("/", "./web/index.html")
 	router.StaticFile("/onboarding", "./web/index.html")
+	router.Static(storage.URLPrefix, h.uploadDir)
 	api := router.Group("/api/v1")
 	api.Use(h.RequireAuth())
 
@@ -56,9 +58,11 @@ func (h *Handler) InitRoutes() *gin.Engine {
 		adm.DELETE("/welcome/materials/:id", h.DeleteWelcomeContent)
 
 		adm.GET("/trainings", h.ListTrainingTemplates)
+		adm.POST("/trainings", h.CreateTrainingTemplate)
 		adm.PUT("/trainings/:id", h.UpdateTrainingTemplate)
 		adm.DELETE("/trainings/:id", h.DeleteTrainingTemplate)
 
+		adm.GET("/final-test/questions", h.ListQuestions)
 		adm.POST("/final-test/questions", h.CreateQuestion)
 		adm.PUT("/final-test/questions/:id", h.UpdateQuestion)
 		adm.DELETE("/final-test/questions/:id", h.DeleteQuestion)
@@ -85,7 +89,6 @@ func (h *Handler) InitRoutes() *gin.Engine {
 
 	api.GET("/onboardings/:id/trainings", all, h.GetTrainingSection)
 	api.PATCH("/onboardings/:id/trainings/:template_id/toggle", adminOrNewcomer, h.ToggleTrainingProgress)
-	api.POST("/onboardings/:id/trainings", adminOnly, h.AddTrainingMaterial)
 
 	api.GET("/onboardings/:id/final-test", adminOrNewcomer, h.GetFinalTest)
 	api.POST("/onboardings/:id/final-test/submit", adminOrNewcomer, h.SubmitFinalTest)

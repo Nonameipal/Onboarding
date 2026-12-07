@@ -16,9 +16,10 @@ import (
 // @Success 200 {array} dto.EmployeeResponse "Список новичков"
 // @Failure 500 {object} map[string]string "Внутренняя ошибка сервера"
 // @Security BearerAuth
+// @Param status query string false "active (по умолчанию), deleted — удалённые, all — все"
 // @Router /api/v1/employees [get]
 func (h *Handler) GetEmployees(c *gin.Context) {
-	employees, err := h.onboardingService.GetEmployees(c.Request.Context())
+	employees, err := h.onboardingService.GetEmployees(c.Request.Context(), c.Query("status"))
 	if err != nil {
 		RespondWithError(c, err)
 		return

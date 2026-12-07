@@ -95,17 +95,47 @@ func (r *onboardingRepository) CreateWelcomeContent(ctx context.Context, content
 	return r.db.WithContext(ctx).Create(content).Error
 }
 
-func (r *onboardingRepository) UpdateWelcomeContent(ctx context.Context, id uint, content *domain.WelcomeContent) error {
-    return r.db.WithContext(ctx).Model(&domain.WelcomeContent{}).
-        Where("id = ? AND deleted_at IS NULL", id).
-        Updates(content).Error
+func (r *onboardingRepository) GetWelcomeContentByID(ctx context.Context, id uint) (*domain.WelcomeContent, error) {
+	var content domain.WelcomeContent
+	err := r.db.WithContext(ctx).Where("id = ? AND deleted_at IS NULL", id).First(&content).Error
+	if errors.Is(err, gorm.ErrRecordNotFound) {
+		return nil, errs.ErrWelcomeContentNotFound
+	}
+	return &content, err
+}
+
+// UpdateWelcomeContent сохраняет все поля, включая пустые (Updates со struct пустые пропускает).
+func (r *onboardingRepository) UpdateWelcomeContent(ctx context.Context, content *domain.WelcomeContent) error {
+	res := r.db.WithContext(ctx).Model(&domain.WelcomeContent{}).
+		Where("id = ? AND deleted_at IS NULL", content.ID).
+		Updates(map[string]interface{}{
+			"topic":       content.Topic,
+			"content":     content.Content,
+			"file_name":   content.FileName,
+			"file_format": content.FileFormat,
+			"file_path":   content.FilePath,
+			"updated_at":  time.Now(),
+		})
+	if res.Error != nil {
+		return res.Error
+	}
+	if res.RowsAffected == 0 {
+		return errs.ErrWelcomeContentNotFound
+	}
+	return nil
 }
 
 func (r *onboardingRepository) DeleteWelcomeContent(ctx context.Context, id uint) error {
-    now := time.Now()
-    return r.db.WithContext(ctx).Model(&domain.WelcomeContent{}).
-        Where("id = ? AND deleted_at IS NULL", id).
-        Update("deleted_at", now).Error
+	res := r.db.WithContext(ctx).Model(&domain.WelcomeContent{}).
+		Where("id = ? AND deleted_at IS NULL", id).
+		Update("deleted_at", time.Now())
+	if res.Error != nil {
+		return res.Error
+	}
+	if res.RowsAffected == 0 {
+		return errs.ErrWelcomeContentNotFound
+	}
+	return nil
 }
 
 func (r *onboardingRepository) ListWelcomeContents(ctx context.Context) ([]domain.WelcomeContent, error) {

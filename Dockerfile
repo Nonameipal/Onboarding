@@ -11,7 +11,8 @@ RUN CGO_ENABLED=0 GOOS=linux go build -o main ./cmd/main.go
 FROM alpine:3.22
 
 WORKDIR /app
-RUN apk add --no-cache ca-certificates tzdata && adduser -D -H -u 10001 app
+RUN apk add --no-cache ca-certificates tzdata && adduser -D -H -u 10001 app \
+    && mkdir -p /app/uploads && chown app:app /app/uploads
 COPY --from=builder /app/main .
 
 USER app

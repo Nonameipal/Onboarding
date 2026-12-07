@@ -4,7 +4,8 @@ import (
 	"net/http"
 	"strconv"
 
-	"Onboarding/internal/delivery/dto"
+	_ "Onboarding/internal/delivery/dto"
+	"Onboarding/internal/domain"
 	"Onboarding/internal/errs"
 
 	"github.com/gin-gonic/gin"
@@ -70,33 +71,35 @@ func (h *Handler) ToggleTrainingProgress(c *gin.Context) {
 	c.JSON(http.StatusOK, res)
 }
 
-// @Summary Добавить обучающий материал к онбордингу
-// @Description Добавляет обучающий материал в произвольном формате (ссылка, видео, документ)
+// @Summary Добавить материал тренинга
+// @Description Форма multipart/form-data: поля и файл одним запросом. Материал появится у всех новичков.
 // @Tags Trainings
-// @Accept json
+// @Accept multipart/form-data
 // @Produce json
-// @Param id path int true "ID процесса онбординга"
-// @Param body body dto.CreateTrainingMaterialRequest true "Данные материала"
-// @Success 201 {object} dto.TrainingProgressResponse
-// @Failure 400 {object} map[string]string
-// @Failure 404 {object} map[string]string
-// @Failure 500 {object} map[string]string
 // @Security BearerAuth
-// @Router /api/v1/onboardings/{id}/trainings [post]
-func (h *Handler) AddTrainingMaterial(c *gin.Context) {
-	id, err := parseIDParam(c, "id")
+// @Param material_name formData string true "Название"
+// @Param description formData string false "Описание"
+// @Param is_required formData bool false "Обязательный"
+// @Param order_number formData int false "Порядок в списке (меньше — выше)"
+// @Param file formData file false "Файл: pdf, doc(x), xls(x), ppt(x), txt, картинки — до 50 МБ; mp4, webm, mov — до 250 МБ"
+// @Param link formData string false "Внешняя ссылка вместо файла (http/https); пустая — убрать файл"
+// @Success 201 {object} dto.TrainingTemplateResponse
+// @Failure 400 {object} map[string]string
+// @Failure 413 {object} map[string]string "Файл больше лимита"
+// @Router /api/v1/trainings [post]
+func (h *Handler) CreateTrainingTemplate(c *gin.Context) {
+	form, cleanup, err := h.parseMaterialForm(c)
+	defer cleanup()
 	if err != nil {
-		RespondWithError(c, errs.ErrInvalidInput)
+		RespondWithError(c, err)
 		return
 	}
-
-	var req dto.CreateTrainingMaterialRequest
-	if err := c.ShouldBindJSON(&req); err != nil {
-		RespondWithError(c, errs.ErrInvalidInput)
+	input, err := trainingInput(form)
+	if err != nil {
+		RespondWithError(c, err)
 		return
 	}
-
-	res, err := h.onboardingService.AddTrainingMaterial(c.Request.Context(), id, req)
+	res, err := h.onboardingService.CreateTrainingTemplate(c.Request.Context(), input)
 	if err != nil {
 		RespondWithError(c, err)
 		return
@@ -104,18 +107,24 @@ func (h *Handler) AddTrainingMaterial(c *gin.Context) {
 	c.JSON(http.StatusCreated, res)
 }
 
-// @Summary Редактировать тренинг (шаблон)
-// @Description Обновляет существующий шаблон тренинга по ID
+// @Summary Изменить материал тренинга
+// @Description Частичная правка multipart/form-data: передавайте только то, что меняете. Пустой description очищает описание. file заменяет файл, link ставит ссылку, remove_file=true убирает файл.
 // @Tags Trainings
-// @Accept json
+// @Accept multipart/form-data
 // @Produce json
-// @Param id path int true "ID шаблона тренинга"
-// @Param body body dto.UpdateTrainingMaterialRequest true "Данные для обновления"
-// @Success 200 {object} dto.TrainingProgressResponse
+// @Security BearerAuth
+// @Param id path int true "ID материала"
+// @Param material_name formData string false "Название (не менять — не передавать)"
+// @Param description formData string false "Описание (не менять — не передавать)"
+// @Param is_required formData bool false "Обязательный"
+// @Param order_number formData int false "Порядок в списке"
+// @Param file formData file false "Файл: pdf, doc(x), xls(x), ppt(x), txt, картинки — до 50 МБ; mp4, webm, mov — до 250 МБ"
+// @Param link formData string false "Внешняя ссылка вместо файла (http/https); пустая — убрать файл"
+// @Param remove_file formData bool false "Убрать файл"
+// @Success 200 {object} dto.TrainingTemplateResponse
 // @Failure 400 {object} map[string]string
 // @Failure 404 {object} map[string]string
-// @Failure 500 {object} map[string]string
-// @Security BearerAuth
+// @Failure 413 {object} map[string]string "Файл больше лимита"
 // @Router /api/v1/trainings/{id} [put]
 func (h *Handler) UpdateTrainingTemplate(c *gin.Context) {
 	id, err := parseIDParam(c, "id")
@@ -123,19 +132,45 @@ func (h *Handler) UpdateTrainingTemplate(c *gin.Context) {
 		RespondWithError(c, errs.ErrInvalidInput)
 		return
 	}
-
-	var req dto.UpdateTrainingMaterialRequest
-	if err := c.ShouldBindJSON(&req); err != nil {
-		RespondWithError(c, errs.ErrInvalidInput)
+	form, cleanup, err := h.parseMaterialForm(c)
+	defer cleanup()
+	if err != nil {
+		RespondWithError(c, err)
 		return
 	}
-
-	res, err := h.onboardingService.UpdateTrainingTemplate(c.Request.Context(), id, req)
+	input, err := trainingInput(form)
+	if err != nil {
+		RespondWithError(c, err)
+		return
+	}
+	res, err := h.onboardingService.UpdateTrainingTemplate(c.Request.Context(), id, input)
 	if err != nil {
 		RespondWithError(c, err)
 		return
 	}
 	c.JSON(http.StatusOK, res)
+}
+
+func trainingInput(form *materialForm) (domain.TrainingTemplateInput, error) {
+	isRequired, err := form.boolean("is_required")
+	if err != nil {
+		return domain.TrainingTemplateInput{}, err
+	}
+	order, err := form.integer("order_number")
+	if err != nil {
+		return domain.TrainingTemplateInput{}, err
+	}
+	attachment, err := form.attachment()
+	if err != nil {
+		return domain.TrainingTemplateInput{}, err
+	}
+	return domain.TrainingTemplateInput{
+		MaterialName: form.text("material_name"),
+		Description:  form.text("description"),
+		IsRequired:   isRequired,
+		OrderNumber:  order,
+		Attachment:   attachment,
+	}, nil
 }
 
 // @Summary Удалить тренинг (мягкое удаление)

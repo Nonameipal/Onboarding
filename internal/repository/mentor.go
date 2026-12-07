@@ -20,10 +20,10 @@ func NewMentorRepository(db *gorm.DB) ports.MentorRepository {
 	return &mentorRepository{db: db}
 }
 
-func (r *mentorRepository) List(ctx context.Context) ([]domain.Mentor, error) {
+func (r *mentorRepository) List(ctx context.Context, status string) ([]domain.Mentor, error) {
 	var mentors []domain.Mentor
 	err := r.db.WithContext(ctx).
-		Where("deleted_at IS NULL").
+		Scopes(byListStatus(status)).
 		Order("full_name ASC").
 		Find(&mentors).Error
 	if err != nil {

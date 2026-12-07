@@ -55,11 +55,11 @@ func (r *employeeRepository) GetByAOEmployeeID(ctx context.Context, aoEmployeeID
 	return &employee, nil
 }
 
-func (r *employeeRepository) List(ctx context.Context) ([]domain.Employee, error) {
+func (r *employeeRepository) List(ctx context.Context, status string) ([]domain.Employee, error) {
 	var employees []domain.Employee
 	err := r.db.WithContext(ctx).
 		Preload("Mentor").
-		Where("deleted_at IS NULL").
+		Scopes(byListStatus(status)).
 		Order("id DESC").
 		Find(&employees).Error
 	if err != nil {
