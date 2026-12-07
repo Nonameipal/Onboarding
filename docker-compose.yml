@@ -1,0 +1,45 @@
+services:
+  onboarding:
+    build: .
+    image: onboarding:latest
+    restart: unless-stopped
+    env_file:
+      - .env
+    environment:
+      - SERVER_PORT=8082
+      - GIN_MODE=${GIN_MODE:-release}
+      - POSTGRES_HOST=onboarding-db
+      - POSTGRES_PORT=5432
+      - POSTGRES_DATABASE=${POSTGRES_DATABASE:-onboarding}
+      - AUTH_JWKS_URL=http://auth-service:8000/.well-known/jwks.json
+      - ACTIVEONE_URL=http://auth-service:8000
+    ports:
+      - "${SERVER_PORT:-8082}:8082"
+    depends_on:
+      onboarding-db:
+        condition: service_healthy
+    networks:
+      - default
+      - activeone
+
+  onboarding-db:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      - POSTGRES_USER=${POSTGRES_USER:-postgres}
+      - POSTGRES_PASSWORD=${POSTGRES_PASSWORD}
+      - POSTGRES_DB=${POSTGRES_DATABASE:-onboarding}
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 3s
+      timeout: 3s
+      retries: 10
+    volumes:
+      - onboarding_postgres_data:/var/lib/postgresql/data
+
+networks:
+  activeone:
+    external: true
+
+volumes:
+  onboarding_postgres_data:

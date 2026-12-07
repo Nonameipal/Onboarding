@@ -26,8 +26,6 @@ func Run() error {
 
 	ctx, cancel := context.WithCancel(context.Background())
 	defer cancel()
-
-	// Проверка токенов ActiveOne: ключи скачиваются с AUTH_JWKS_URL и обновляются в фоне, пока жив ctx.
 	authMiddleware, err := auth.NewFromEnv(ctx)
 	if err != nil {
 		return err

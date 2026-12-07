@@ -6,9 +6,6 @@ import (
 	"Onboarding/internal/logger"
 )
 
-// Роли mentor и basic в ActiveOne повторяют записи Онбординга. Доступ определяется по записям,
-// поэтому ошибка ActiveOne только пишется в лог и не отменяет действие.
-
 func (s *onboardingService) grantRole(ctx context.Context, aoEmployeeID int64, role string) {
 	if err := s.directory.AddRole(context.WithoutCancel(ctx), aoEmployeeID, role); err != nil {
 		logger.GetLogger().Error().Err(err).
